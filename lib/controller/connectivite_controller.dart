@@ -9,7 +9,7 @@ class ConnexionController extends GetxController {
   void onInit() {
     super.onInit();
     checkConnectivity();
-    Connectivity().onConnectivityChanged.listen((ConnectivityResult result) {
+    Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> result) {
       checkConnectivity();
     });
   }
@@ -17,7 +17,7 @@ class ConnexionController extends GetxController {
   Future<void> checkConnectivity() async {
     var connectivityResult = await Connectivity().checkConnectivity();
 
-    if (connectivityResult == ConnectivityResult.none) {
+    if (connectivityResult.every((r) => r == ConnectivityResult.none)) {
       isConnected.value = false;
       showNoConnectionDialog();
     } else {

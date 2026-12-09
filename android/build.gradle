@@ -5,12 +5,13 @@ allprojects {
     }
 }
 
-rootProject.buildDir = '../build'
+def newBuildDir = rootProject.layout.buildDirectory.dir("../../build").get()
+rootProject.layout.buildDirectory.value(newBuildDir)
 subprojects {
-    project.buildDir = "${rootProject.buildDir}/${project.name}"
+    project.layout.buildDirectory.value(newBuildDir.dir(project.name))
 }
 
-// Certains anciens plugins (connectivity_plus 2.x, ...) ne
+// Certains anciens plugins ne
 // déclarent pas de `namespace`, ce qui est obligatoire depuis AGP 8.
 // On le déduit du `package` de leur AndroidManifest.xml.
 subprojects { sub ->
@@ -38,5 +39,5 @@ subprojects {
 }
 
 tasks.register("clean", Delete) {
-    delete rootProject.buildDir
+    delete rootProject.layout.buildDirectory
 }
