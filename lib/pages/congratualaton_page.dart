@@ -3,6 +3,7 @@ import 'package:competition_prix/utilis/constants.dart';
 import 'package:confetti/confetti.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../utilis/responsive.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
@@ -38,7 +39,7 @@ class _CongratulationPageState extends State<CongratulationPage> {
   void initState() {
     super.initState();
 
-    SystemChrome.setPreferredOrientations([
+    Responsive.setOrientations([
       DeviceOrientation.landscapeRight,
 
     ]);
@@ -47,7 +48,7 @@ class _CongratulationPageState extends State<CongratulationPage> {
   @override
   void dispose() {
 
-    SystemChrome.setPreferredOrientations(
+    Responsive.setOrientations(
         [
           DeviceOrientation.landscapeRight,
 
@@ -90,85 +91,8 @@ class _CongratulationPageState extends State<CongratulationPage> {
     print('------>competition ${competitionController.selectedCompetitionName}');
     //_controllerCenter.play();
     //_controllerCenterRight.play();
-    return Scaffold(
-      key: scaffold,
-      appBar: AppBar(
-        backgroundColor: kAppBarColor,
-
-        leading: GestureDetector(
-          onTap: (){
-            scaffold.currentState?.openDrawer();
-          },
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Container(
-              width: 30,
-              height: 40,
-              decoration: BoxDecoration(
-                  image: DecorationImage(
-                      image: AssetImage('assets/images/menu.png'),
-                    fit: BoxFit.cover
-                  ),
-
-              ),
-            ),
-          ),
-        ),
-        title: Obx((){
-          return Text(competitionController.selectedCompetitionName.toString()??'',style: TextStyle(fontWeight: FontWeight.w400,fontFamily: 'openSans',fontSize: 20,letterSpacing: 1,color: Colors.white),);
-        }),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15.0),
-            child: Row(
-              children: [
-
-                SizedBox(
-                  width: 20,
-                ),
-
-              ],
-            ),
-          )
-
-        ],
-      ),
-      drawer: DrawerPage(),
-      body: Container(
-        width: MediaQuery.of(context).size.width,
-        height: MediaQuery.of(context).size.height,
-        decoration: BoxDecoration(
-            image: DecorationImage(
-                image: AssetImage('assets/images/background.png'),
-                fit: BoxFit.cover
-            )
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 15.0),
-                child: Text(
-                    "lesResultat".tr,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w400,
-                        fontFamily: 'openSans',
-                      color: Color(0xff142618)
-                    )
-                ),
-              ),
-
-
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 0.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-
-                    Stack(
+    final isPhone = Responsive.isPhone(context);
+    final Widget podiumThird = Stack(
                       children: [
 
                         Column(
@@ -252,9 +176,8 @@ class _CongratulationPageState extends State<CongratulationPage> {
                             height: 40,
                           ),),
                       ],
-                    ),
-                    SizedBox(width: 40,),
-                    Stack(
+                    );
+    final Widget podiumFirst = Stack(
                       children: [
 
                         Column(
@@ -341,10 +264,8 @@ class _CongratulationPageState extends State<CongratulationPage> {
                             height: 50,
                           ),),
                       ],
-                    ),
-
-                    SizedBox(width: 40,),
-                    Stack(
+                    );
+    final Widget podiumSecond = Stack(
                       children: [
 
                         Column(
@@ -428,13 +349,117 @@ class _CongratulationPageState extends State<CongratulationPage> {
                             height: 50,
                           ),),
                       ],
-                    ),
+                    );
+    return Scaffold(
+      key: scaffold,
+      appBar: AppBar(
+        backgroundColor: kAppBarColor,
 
+        leading: GestureDetector(
+          onTap: (){
+            scaffold.currentState?.openDrawer();
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Container(
+              width: 30,
+              height: 40,
+              decoration: BoxDecoration(
+                  image: DecorationImage(
+                      image: AssetImage('assets/images/menu.png'),
+                    fit: BoxFit.cover
+                  ),
+
+              ),
+            ),
+          ),
+        ),
+        title: Obx((){
+          return Text(competitionController.selectedCompetitionName.toString()??'',style: TextStyle(fontWeight: FontWeight.w400,fontFamily: 'openSans',fontSize: 20,letterSpacing: 1,color: Colors.white),);
+        }),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15.0),
+            child: Row(
+              children: [
+
+                SizedBox(
+                  width: 20,
+                ),
+
+              ],
+            ),
+          )
+
+        ],
+      ),
+      drawer: DrawerPage(),
+      body: Container(
+        width: MediaQuery.of(context).size.width,
+        height: MediaQuery.of(context).size.height,
+        decoration: BoxDecoration(
+            image: DecorationImage(
+                image: AssetImage('assets/images/background.png'),
+                fit: BoxFit.cover
+            )
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 15.0),
+                child: Text(
+                    "lesResultat".tr,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w400,
+                        fontFamily: 'openSans',
+                      color: Color(0xff142618)
+                    )
+                ),
+              ),
+
+
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 0.0),
+                child: isPhone
+                    ? Column(
+                        children: [
+                          podiumFirst,
+                          const SizedBox(height: 16,),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  podiumThird,
+                                  const SizedBox(width: 16,),
+                                  podiumSecond,
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    podiumThird,
+                    SizedBox(width: 40,),
+                    podiumFirst,
+                    SizedBox(width: 40,),
+                    podiumSecond,
                   ],
                 ),
               ),
-              SizedBox(height: 40,),
-              Container(
+              SizedBox(height: isPhone ? 24 : 40,),
+              isPhone
+                  ? listDesGagnantPhone()
+                  : Container(
                 width: MediaQuery.of(context).size.width,
                 height: 200,
 
@@ -455,6 +480,95 @@ class _CongratulationPageState extends State<CongratulationPage> {
     return Text(
       text,
       style: const TextStyle(color: Colors.blue, fontSize: 20),
+    );
+  }
+
+
+  /// Classement en liste verticale, plus lisible sur téléphone.
+  Widget listDesGagnantPhone() {
+    final classementData = languageController.classementData.value;
+
+    int itemCount = classementData != null && classementData.data != null && classementData.data!.isNotEmpty
+        ? classementData.data!.length
+        : 0;
+    final shown = itemCount > 10 ? 7 : itemCount;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      child: Column(
+        children: List.generate(shown, (position) {
+          int adjustedPosition = itemCount > 10 ? itemCount - 7 + position : position;
+          if (adjustedPosition < 0 || adjustedPosition >= itemCount) {
+            return const SizedBox.shrink();
+          }
+          final item = classementData?.data![adjustedPosition];
+          return Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.85),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 27,
+                  height: 27,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    gradient: const LinearGradient(
+                      colors: [
+                        Color(0xFFF49800),
+                        Color(0xFFE9C923),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      '${item?.position ?? ''}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                ClipOval(
+                  child: UtilitiesClass.buildCachedNetworkImage(
+                      item?.image ?? '', 40, 40),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    "${item?.fullname ?? ''}",
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: 'openSans',
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if ((item?.pays ?? '').isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      item?.pays ?? '',
+                      style: const TextStyle(fontSize: 12, color: Color(0xff137F17)),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          );
+        }),
+      ),
     );
   }
 

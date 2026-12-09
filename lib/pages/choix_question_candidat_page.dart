@@ -5,6 +5,7 @@ import 'package:competition_prix/pages/commencer_commpetion_candidat.dart';
 import 'package:competition_prix/pages/live_concour_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../utilis/responsive.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
@@ -68,7 +69,7 @@ class _ChoixquestionCandidatPageState extends State<ChoixquestionCandidatPage> {
   @override
   void dispose() {
     timer?.cancel(); // Assurez-vous d'annuler le timer lors de la suppression du widget
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    Responsive.setOrientations([DeviceOrientation.portraitUp]);
     super.dispose();
   }
   @override
@@ -137,23 +138,23 @@ class _ChoixquestionCandidatPageState extends State<ChoixquestionCandidatPage> {
           SliverToBoxAdapter(
             child: SizedBox(height: 15,),
           ),
-          gridLotList()
+          gridLotList(Responsive.isPhone(context))
         ],
       ),
     );
   }
-  Widget gridLotList(){
+  Widget gridLotList([bool isPhone = false]){
     return Obx(() {
       if(languageController.lotList.isEmpty){
         return SliverToBoxAdapter(child: Center(child: CircularProgressIndicator(),),);
       }else{
         return SliverGrid(
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              mainAxisExtent: 120,
+              mainAxisExtent: isPhone ? 100 : 120,
               mainAxisSpacing: 0,
               crossAxisSpacing: 0,
               childAspectRatio: 8 /8,
-              crossAxisCount: 8
+              crossAxisCount: isPhone ? 4 : 8
           ),
           delegate: SliverChildBuilderDelegate(
                 (BuildContext context, int index) {
@@ -193,9 +194,9 @@ class _ChoixquestionCandidatPageState extends State<ChoixquestionCandidatPage> {
 
                 },
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 5.0,vertical: 20),
+                  padding: EdgeInsets.symmetric(horizontal: isPhone ? 2.0 : 5.0,vertical: isPhone ? 12 : 20),
                   child: Container(
-                    margin: EdgeInsets.all(10),
+                    margin: EdgeInsets.all(isPhone ? 6 : 10),
                     width: 70,
                     height: 64,
                     decoration: ShapeDecoration(

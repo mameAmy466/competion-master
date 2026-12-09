@@ -16,6 +16,7 @@ import 'package:get/get_navigation/src/root/get_material_app.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'controller/auth_controller.dart';
+import 'utilis/responsive.dart';
 import 'controller/language_controller.dart';
 
 Future<void> main() async {
@@ -23,6 +24,10 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SharedPreferences.getInstance();
   HttpOverrides.global = MyHttpOverrides();
+  // Téléphone : toujours en portrait. Tablette : chaque écran choisit.
+  if (Responsive.deviceIsPhone) {
+    await Responsive.setOrientations(const []);
+  }
   WakelockPlus.enable();
   /*SystemChrome.setPreferredOrientations([
     DeviceOrientation.landscapeLeft,

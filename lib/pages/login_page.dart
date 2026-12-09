@@ -36,7 +36,7 @@ class _LoginPageState extends State<LoginPage> {
     super.initState();
     // Charge la langue sélectionnée depuis les shared preferences
     languageController.loadSelectedLanguage();
-    SystemChrome.setPreferredOrientations([
+    Responsive.setOrientations([
       DeviceOrientation.landscapeRight,
       DeviceOrientation.landscapeLeft,
     ]);
@@ -45,6 +45,8 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     Orientation deviceOrientation = MediaQuery.of(context).orientation;
+    final bool isPhone = Responsive.isPhone(context);
+    final double screenWidth = MediaQuery.of(context).size.width;
     //log("message $deviceOrientation");
     return Scaffold(
       body: SingleChildScrollView(
@@ -57,7 +59,7 @@ class _LoginPageState extends State<LoginPage> {
                 filterQuality: FilterQuality.high,
                 fit: BoxFit.cover),
           ),
-          child: deviceOrientation == Orientation.portrait
+          child: deviceOrientation == Orientation.portrait && !isPhone
               ? Column(
                   children: [
                     Align(
@@ -67,7 +69,6 @@ class _LoginPageState extends State<LoginPage> {
                             horizontal: 30.0, vertical: 30),
                         child: Container(
                           padding: EdgeInsets.all(10),
-                          width: MediaQuery.of(context).size.width / 8,
                           height: 50,
                           decoration: BoxDecoration(
                             color: kBackgoundColor,
@@ -85,7 +86,9 @@ class _LoginPageState extends State<LoginPage> {
                             ],
                           ),
                           child: Center(
+                            widthFactor: 1.0,
                             child: Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 Padding(
                                   padding: const EdgeInsets.symmetric(
@@ -313,12 +316,13 @@ class _LoginPageState extends State<LoginPage> {
                       Align(
                         alignment: Alignment.bottomRight,
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 55.0, vertical: 34),
+                          padding: EdgeInsets.symmetric(
+                              horizontal: isPhone ? 20.0 : 55.0,
+                              vertical: isPhone ? 20 : 34),
                           child: Container(
                             padding: EdgeInsets.all(10),
-                            width: MediaQuery.of(context).size.width / 6,
-                            height: 70,
+                            width: isPhone ? null : screenWidth / 6,
+                            height: isPhone ? 56 : 70,
                             decoration: BoxDecoration(
                               color: kEncoursColor,
                               borderRadius: BorderRadius.circular(13),
@@ -335,6 +339,7 @@ class _LoginPageState extends State<LoginPage> {
                               ],
                             ),
                             child: Center(
+                              widthFactor: isPhone ? 1.0 : null,
                               child: GetBuilder<LanguageController>(
                                 builder: (controller) {
                                   if (controller.selectedLanguage == null) {
@@ -358,6 +363,9 @@ class _LoginPageState extends State<LoginPage> {
                                   }
 
                                   return Row(
+                                    mainAxisSize: isPhone
+                                        ? MainAxisSize.min
+                                        : MainAxisSize.max,
                                     children: [
                                       /*Padding(
                                         padding: const EdgeInsets.symmetric(horizontal: 4.0),
@@ -413,7 +421,9 @@ class _LoginPageState extends State<LoginPage> {
                             child: Align(
                               alignment: Alignment.center,
                               child: Container(
-                                width: 410,
+                                width: isPhone
+                                    ? (screenWidth - 32).clamp(0.0, 410.0)
+                                    : 410,
                                 height: 420,
                                 decoration: BoxDecoration(
                                   color: kBackgoundColor,
@@ -617,10 +627,9 @@ class _LoginPageState extends State<LoginPage> {
                                             }
                                           },
                                           child: SizedBox(
-                                            width: MediaQuery.of(context)
-                                                    .size
-                                                    .width /
-                                                3,
+                                            width: isPhone
+                                                ? double.infinity
+                                                : screenWidth / 3,
                                             height: 40,
                                             child: Center(
                                                 child: Text('lesConnection'.tr,
@@ -651,15 +660,18 @@ class _LoginPageState extends State<LoginPage> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: Wrap(
+                                  alignment: WrapAlignment.center,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
                                     Text(
                                       'prix'.tr.toUpperCase(),
                                       style: TextStyle(
                                           fontWeight: FontWeight.w700,
                                           color: Colors.black,
-                                          fontSize: 25,
+                                          fontSize: isPhone ? 18 : 25,
                                           letterSpacing: 1,
                                           fontFamily: 'openSans'),
                                     ),
@@ -671,7 +683,7 @@ class _LoginPageState extends State<LoginPage> {
                                       style: TextStyle(
                                           fontWeight: FontWeight.w700,
                                           color: kEncoursColor,
-                                          fontSize: 25,
+                                          fontSize: isPhone ? 18 : 25,
                                           letterSpacing: 1),
                                     ),
                                     SizedBox(
@@ -682,24 +694,26 @@ class _LoginPageState extends State<LoginPage> {
                                       style: TextStyle(
                                           fontWeight: FontWeight.w700,
                                           color: kEncoursColor,
-                                          fontSize: 25,
+                                          fontSize: isPhone ? 18 : 25,
                                           letterSpacing: 1,
                                           fontFamily: 'openSans'),
                                     ),
                                   ],
                                 ),
+                                ),
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Text(
+                                    Flexible(child: Text(
                                       'coran'.tr.toUpperCase(),
+                                      textAlign: TextAlign.center,
                                       style: TextStyle(
                                           fontWeight: FontWeight.w700,
                                           color: kEncoursColor,
-                                          fontSize: 25,
+                                          fontSize: isPhone ? 18 : 25,
                                           letterSpacing: 1,
                                           fontFamily: 'openSans'),
-                                    ),
+                                    )),
                                   ],
                                 ),
                               ],

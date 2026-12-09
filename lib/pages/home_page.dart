@@ -51,7 +51,7 @@ class _HomePageState extends State<HomePage> {
 
     //languageController.fetchConcours(competitionController.selectedID.toString()??'');
     //languageController.fetchListCandidatsEnCours(1);
-    /*SystemChrome.setPreferredOrientations([
+    /*Responsive.setOrientations([
       DeviceOrientation.landscapeRight,
       DeviceOrientation.landscapeLeft,
     ]);*/
@@ -83,7 +83,7 @@ class _HomePageState extends State<HomePage> {
   void dispose() {
     super.dispose();
 
-    SystemChrome.setPreferredOrientations(
+    Responsive.setOrientations(
         [
           DeviceOrientation.landscapeRight,
           DeviceOrientation.landscapeLeft,
@@ -99,6 +99,7 @@ class _HomePageState extends State<HomePage> {
 
     log('------>competition ${languageController.numeroCandidatEncours.string}');
     WakelockPlus.enable();
+    final bool isPhone = Responsive.isPhone(context);
 
     return Scaffold(
       key: scaffold,
@@ -121,11 +122,11 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
         title: Obx((){
-          return Text(competitionController.selectedCompetitionName.toString()??'',style: TextStyle(fontWeight: FontWeight.w400,fontFamily: 'openSans',fontSize: 20,letterSpacing: 1,color: Colors.white),);
+          return Text(competitionController.selectedCompetitionName.toString()??'',maxLines: isPhone ? 2 : null,overflow: isPhone ? TextOverflow.ellipsis : null,style: TextStyle(fontWeight: FontWeight.w400,fontFamily: 'openSans',fontSize: isPhone ? 16 : 20,letterSpacing: isPhone ? 0 : 1,color: Colors.white),);
         }),
         actions: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15.0),
+            padding: EdgeInsets.symmetric(horizontal: isPhone ? 4.0 : 15.0),
             child: Row(
               children: [
                 /*Text(
@@ -133,13 +134,13 @@ class _HomePageState extends State<HomePage> {
                   style: TextStyle(fontSize: 17),
                 ),*/
                 SizedBox(
-                  width: 20,
+                  width: isPhone ? 0 : 20,
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6.0,horizontal: 10),
+                  padding: EdgeInsets.symmetric(vertical: 6.0,horizontal: isPhone ? 4 : 10),
                   child: Container(
-                    width: 180,
-                      padding: EdgeInsets.symmetric(horizontal: 20),
+                    width: isPhone ? null : 180,
+                      padding: EdgeInsets.symmetric(horizontal: isPhone ? 8 : 20),
                       decoration: BoxDecoration(
                           color: kEncoursColor,
                           borderRadius: BorderRadius.circular(10)
@@ -162,9 +163,10 @@ class _HomePageState extends State<HomePage> {
                           }
 
                           return Row(
+                            mainAxisSize: isPhone ? MainAxisSize.min : MainAxisSize.max,
                             children: [
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                padding: EdgeInsets.symmetric(horizontal: isPhone ? 0 : 4.0),
                                 /*child: Text(
                                   'lesLaangues'.tr , // Affiche le nom de la langue sélectionnée
                                   style: TextStyle(
@@ -315,10 +317,7 @@ class _HomePageState extends State<HomePage> {
                 ),
               )*/
              SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 200,
-                  child: concour(),
-                ),
+                child: concour(),
               )
             ],
           ),
@@ -483,17 +482,24 @@ class _HomePageState extends State<HomePage> {
       if (languageController.concoursList.isEmpty) {
         //languageController.fetchConcours(competitionController.selectedID.toString()??'');
         //competitionController.fetchCompetitions();
-        return Center(
-          child: CircularProgressIndicator(), // Afficher un indicateur de chargement tant que la liste est vide.
+        return const Padding(
+          padding: EdgeInsets.symmetric(vertical: 80),
+          child: Center(
+            child: CircularProgressIndicator(), // Afficher un indicateur de chargement tant que la liste est vide.
+          ),
         );
       } else {
         return GridView.builder(
+          // La grille prend la hauteur de son contenu : tous les concours
+          // sont visibles et défilent avec la page.
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               mainAxisExtent: 200,
               mainAxisSpacing: 4,
               crossAxisSpacing: 14,
               childAspectRatio: 14 / 10,
-              crossAxisCount: 2
+              crossAxisCount: Responsive.isPhone(context) ? 1 : 2
           ),
           itemCount: languageController.concoursList.length,
           itemBuilder: (context, index) {
@@ -552,7 +558,7 @@ class _HomePageState extends State<HomePage> {
                 }
               },
               child: Padding(
-                padding:  EdgeInsets.symmetric(horizontal: deviceOrientation==Orientation.landscape? 25.0:0, vertical: 20),
+                padding:  EdgeInsets.symmetric(horizontal: deviceOrientation==Orientation.landscape? 25.0: (Responsive.isPhone(context) ? 12 : 0), vertical: 20),
                 child: Container(
                   width: 489,
                   height: 211,
@@ -608,8 +614,11 @@ class _HomePageState extends State<HomePage> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
-                            Padding(
+                            Flexible(
+                              child: Padding(
                               padding:  EdgeInsets.only(right: deviceOrientation==Orientation.landscape? 20.0 :0),
+                              child: FittedBox(
+                              fit: BoxFit.scaleDown,
                               child: Row(
                                 children: [
                                   Container(
@@ -619,7 +628,7 @@ class _HomePageState extends State<HomePage> {
                                     alignment: Alignment.center,
                                   ),
                                   Container(
-                                    width: deviceOrientation==Orientation.landscape?90:80,
+                                    width: (deviceOrientation==Orientation.landscape || Responsive.isPhone(context))?90:80,
                                     height: 40,
                                     child: Text(concours.startAt??'', style: TextStyle(color: kAppBarColor)),
                                     alignment: Alignment.center,
@@ -645,6 +654,8 @@ class _HomePageState extends State<HomePage> {
                                   ),
                                 ],
                               ),
+                              ),
+                            ),
                             ),
                             SizedBox(
                               width: 10,

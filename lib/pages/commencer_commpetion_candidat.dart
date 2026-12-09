@@ -5,6 +5,7 @@ import 'package:competition_prix/pages/choix_question_candidat_page.dart';
 import 'package:competition_prix/pages/live_concour_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../utilis/responsive.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
@@ -62,7 +63,7 @@ class _CommencerCompetitionCandidatState extends State<CommencerCompetitionCandi
 
     });
     setNumero();
-    SystemChrome.setPreferredOrientations([
+    Responsive.setOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
@@ -80,7 +81,7 @@ class _CommencerCompetitionCandidatState extends State<CommencerCompetitionCandi
   void dispose() {
     super.dispose();
 
-    SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeRight]);
+    Responsive.setOrientations([DeviceOrientation.landscapeRight]);
   }
   @override
   Widget build(BuildContext context) {
@@ -91,6 +92,7 @@ class _CommencerCompetitionCandidatState extends State<CommencerCompetitionCandi
     });*/
     double heigth = MediaQuery.of(context).size.height;
     double width = MediaQuery.of(context).size.width;
+    final isPhone = Responsive.isPhone(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -119,7 +121,18 @@ class _CommencerCompetitionCandidatState extends State<CommencerCompetitionCandi
         child: SingleChildScrollView(
           child: Column(
             children: [
-              Row(
+              isPhone
+                  ? Column(
+                      children: [
+                        const SizedBox(height: 16,),
+                        SizedBox(
+                          height: 290,
+                          child: UtilitiesClass.buildCachedNetworkImage(languageController.imageCandidatEncours.toString() ?? '', 200, 200),
+                        ),
+                        _infoCandidatEncours(width: double.infinity, topPadding: 8),
+                      ],
+                    )
+                  : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   SizedBox(
@@ -128,104 +141,7 @@ class _CommencerCompetitionCandidatState extends State<CommencerCompetitionCandi
                     child: UtilitiesClass.buildCachedNetworkImage(languageController.imageCandidatEncours.toString() ?? '', 200, 200),
                   ),
                   const SizedBox(width: 20,),
-                  Container(
-                    width: 307,
-                    height: 550,
-                    color: Colors.white.withOpacity(0.4),
-
-                    child: Column(
-                      children: [
-
-
-                        Padding(
-                          padding: const EdgeInsets.only(right: 30,top: 100),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: const [
-                              //Text('${languageController.nomCandidat}  ${languageController.prenomCandidat}',style: TextStyle(color: Color(0xff393737),fontSize: 15,fontWeight: FontWeight.w700,fontFamily: 'openSans'),),
-                              SizedBox(width: 15,),
-
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0,vertical: 10),
-                          child: Row(
-
-                            children: [
-                              Expanded(child: Text('${languageController.nomCandidatEncours}  ${languageController.prenomCandidatEncours}',style: TextStyle(color: Color(0xff393737),fontSize: 25,fontFamily: 'openSans'),)),
-
-
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0,vertical: 10),
-                          child: Row(
-
-                            children: const [
-                              Text('A propos : ',style: TextStyle(color: Color(0xff393737),fontSize: 18,fontFamily: 'openSans'),),
-                              ///Text('${languageController.selectedPays}',style: TextStyle(color: Color(0xff393737),fontSize: 14,fontWeight: FontWeight.w700,fontFamily: 'openSans'),),
-
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 19.0),
-                          child: Text('${languageController.desCandidatEncours}',style: TextStyle(fontSize: 20),),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0,vertical: 10),
-                          child: Row(
-
-                            children: [
-                              Text('Pays : ',style: TextStyle(color: Color(0xff393737),fontSize: 13,fontFamily: 'openSans'),),
-                              Text('${languageController.paysCandidatEncours}',style: TextStyle(color: Color(0xff393737),fontSize: 15,fontWeight: FontWeight.w700,fontFamily: 'openSans'),),
-
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0,vertical: 10),
-                          child: Row(
-
-                            children: [
-                              Text('Age : ',style: TextStyle(color: Color(0xff393737),fontSize: 15,fontFamily: 'openSans'),),
-                              Text('${calculerAgeFromString(languageController.ageCandidatEncours.toString()??'')} ans',style: TextStyle(color: Color(0xff393737),fontSize: 15,fontWeight: FontWeight.w700,fontFamily: 'openSans'),),
-
-                            ],
-                          ),
-                        ),
-                        /*Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0,vertical: 10),
-                          child: Row(
-
-                            children: [
-                              Text('Catégorie : ',style: TextStyle(color: Color(0xff393737),fontSize: 12,fontFamily: 'openSans'),),
-                              Text('psalmodie (Tajwid)',style: TextStyle(color: Color(0xff393737),fontSize: 14,fontWeight: FontWeight.w700,fontFamily: 'openSans'),),
-
-                            ],
-                          ),
-                        ),*/
-
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0,vertical: 10),
-                          child: Row(
-
-                            children: [
-                              Text('Riwâyat : ',style: TextStyle(color: Color(0xff393737),fontSize: 13,fontFamily: 'openSans'),),
-                              Text('${languageController.riwayaCandidatEncours}',style: TextStyle(color: Color(0xff393737),fontSize: 17,fontWeight: FontWeight.w700,fontFamily: 'openSans'),),
-
-                            ],
-                          ),
-                        ),
-
-
-
-
-                      ],
-                    ),
-                  ),
+                  _infoCandidatEncours(width: 307, height: 550),
 
                 ],
               ),
@@ -248,8 +164,8 @@ class _CommencerCompetitionCandidatState extends State<CommencerCompetitionCandi
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10.0),
                 child: Container(
-                  width: MediaQuery.of(context).size.width/1.8,
-                  height: 90,
+                  width: isPhone ? width - 32 : MediaQuery.of(context).size.width/1.8,
+                  height: isPhone ? 70 : 90,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(10),
@@ -264,16 +180,22 @@ class _CommencerCompetitionCandidatState extends State<CommencerCompetitionCandi
                   ),
                   child: Obx((){
                     return Center(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text('numero'.tr,style: TextStyle(fontSize: 38,fontFamily: 'openSans'),),
-                        SizedBox(width: 15,),
-                        Text('${languageController.numeroCandidatEncours}',style: TextStyle(fontSize: 38,fontFamily: 'openSans'),),
-                      ],
-                    ),);
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text('numero'.tr,style: TextStyle(fontSize: isPhone ? 28 : 38,fontFamily: 'openSans'),),
+                            SizedBox(width: 15,),
+                            Text('${languageController.numeroCandidatEncours}',style: TextStyle(fontSize: isPhone ? 28 : 38,fontFamily: 'openSans'),),
+                          ],
+                        ),
+                        ),
+                      ),);
                   }),
 
                 ),
@@ -429,5 +351,105 @@ class _CommencerCompetitionCandidatState extends State<CommencerCompetitionCandi
         ),
       ),
     );
+  }
+  Widget _infoCandidatEncours({double? width, double? height, double topPadding = 100}){
+    return Container(
+                    width: width,
+                    height: height,
+                    color: Colors.white.withOpacity(0.4),
+
+                    child: Column(
+                      children: [
+
+
+                        Padding(
+                          padding: EdgeInsets.only(right: 30,top: topPadding),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: const [
+                              //Text('${languageController.nomCandidat}  ${languageController.prenomCandidat}',style: TextStyle(color: Color(0xff393737),fontSize: 15,fontWeight: FontWeight.w700,fontFamily: 'openSans'),),
+                              SizedBox(width: 15,),
+
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0,vertical: 10),
+                          child: Row(
+
+                            children: [
+                              Expanded(child: Text('${languageController.nomCandidatEncours}  ${languageController.prenomCandidatEncours}',style: TextStyle(color: Color(0xff393737),fontSize: 25,fontFamily: 'openSans'),)),
+
+
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0,vertical: 10),
+                          child: Row(
+
+                            children: const [
+                              Text('A propos : ',style: TextStyle(color: Color(0xff393737),fontSize: 18,fontFamily: 'openSans'),),
+                              ///Text('${languageController.selectedPays}',style: TextStyle(color: Color(0xff393737),fontSize: 14,fontWeight: FontWeight.w700,fontFamily: 'openSans'),),
+
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 19.0),
+                          child: Text('${languageController.desCandidatEncours}',style: TextStyle(fontSize: 20),),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0,vertical: 10),
+                          child: Row(
+
+                            children: [
+                              Text('Pays : ',style: TextStyle(color: Color(0xff393737),fontSize: 13,fontFamily: 'openSans'),),
+                              Text('${languageController.paysCandidatEncours}',style: TextStyle(color: Color(0xff393737),fontSize: 15,fontWeight: FontWeight.w700,fontFamily: 'openSans'),),
+
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0,vertical: 10),
+                          child: Row(
+
+                            children: [
+                              Text('Age : ',style: TextStyle(color: Color(0xff393737),fontSize: 15,fontFamily: 'openSans'),),
+                              Text('${calculerAgeFromString(languageController.ageCandidatEncours.toString()??'')} ans',style: TextStyle(color: Color(0xff393737),fontSize: 15,fontWeight: FontWeight.w700,fontFamily: 'openSans'),),
+
+                            ],
+                          ),
+                        ),
+                        /*Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0,vertical: 10),
+                          child: Row(
+
+                            children: [
+                              Text('Catégorie : ',style: TextStyle(color: Color(0xff393737),fontSize: 12,fontFamily: 'openSans'),),
+                              Text('psalmodie (Tajwid)',style: TextStyle(color: Color(0xff393737),fontSize: 14,fontWeight: FontWeight.w700,fontFamily: 'openSans'),),
+
+                            ],
+                          ),
+                        ),*/
+
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0,vertical: 10),
+                          child: Row(
+
+                            children: [
+                              Text('Riwâyat : ',style: TextStyle(color: Color(0xff393737),fontSize: 13,fontFamily: 'openSans'),),
+                              Text('${languageController.riwayaCandidatEncours}',style: TextStyle(color: Color(0xff393737),fontSize: 17,fontWeight: FontWeight.w700,fontFamily: 'openSans'),),
+
+                            ],
+                          ),
+                        ),
+
+
+
+
+                      ],
+                    ),
+                  );
   }
 }

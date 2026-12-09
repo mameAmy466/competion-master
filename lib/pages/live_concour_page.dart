@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'package:competition_prix/pages/export_pages.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../utilis/responsive.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
@@ -153,7 +154,7 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
     //getPage();
     languageController.fetchClassementData();
 
-    SystemChrome.setPreferredOrientations([
+    Responsive.setOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
@@ -304,7 +305,7 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
     timer?.cancel();
     timer2?.cancel();
     timer3?.cancel();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeRight]);
+    Responsive.setOrientations([DeviceOrientation.landscapeRight]);
   }
 
   @override
@@ -389,11 +390,14 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
     //log(' id du jury $idJury+$timestamp ${languageController.idCouncour}');
     //languageController.envoyerDonneesDuction("$idJury+$timestamp", languageController.selectedIdConcour as int, languageController.idCandidatEncours as int, idJury, languageController.idQuestionEncours as int, 'memorisation', 0.5);
     //log("numero actuel ${languageController.questionsList[currentPage].numeroPage??0}");
+    final bool isPhone = Responsive.isPhone(context);
     return Scaffold(
 
       body:  Column(
         children: [
-          Container(
+          isPhone
+              ? _buildPhoneHeader(context)
+              : Container(
             height: 95,
             padding: EdgeInsets.symmetric(horizontal: 16),
             color: kAppBarColor,
@@ -567,7 +571,9 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                         child: SizedBox(
                           width: MediaQuery.of(context).size.width,
-                          height: MediaQuery.of(context).size.height-240,
+                          height: isPhone
+                              ? _phonePdfHeight(context)
+                              : MediaQuery.of(context).size.height-240,
                           child: isLoading
                               ? Center(child: CircularProgressIndicator())
                               : Center(
@@ -632,7 +638,7 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
                                 })
                                   :Center(child: CircularProgressIndicator(),),
                                 Padding(
-                                  padding: const EdgeInsets.only(bottom: 30.0,right: 44),
+                                  padding: EdgeInsets.only(bottom: isPhone ? 8.0 : 30.0,right: isPhone ? 16 : 44),
                                   child: Align(
                                     alignment: Alignment.bottomRight,
                                       child: Text('${languageController.numeroQuestionEncours.value}/$pages',style: TextStyle(fontSize: 23),)
@@ -643,7 +649,9 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
                           ),
                         ),
                       ),
-                      Container(
+                      isPhone
+                          ? _buildPhoneActionBar(context, timestamp)
+                          : Container(
                         width: MediaQuery.of(context).size.width,
                         padding: EdgeInsets.symmetric(horizontal: 4),
                         child: Row(
@@ -814,7 +822,1270 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
                                   for (var item in dataList)
 
                                     GestureDetector(
-                                      onTap: () {
+                                      onTap: () => _onPenaltyTap(item, timestamp),
+                                      child: SizedBox(
+                                        width: 80,
+                                        height: 100,
+                                        child: Column(
+                                          children: [
+                                            Container(
+                                              width: 50,
+                                              height: 60,
+                                              decoration: BoxDecoration(
+                                                image: DecorationImage(
+                                                  image: AssetImage(item['image'] as String),
+                                                  fit: BoxFit.cover,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              height: 18,
+                                              child: Text(item['text'] as String),
+                                            )
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+
+
+                            /*InkWell(
+                              onTap: () async {
+                                if(!languageController.last.value){
+                                  await languageController.fetchListCandidatsEnCours(languageController.idConcour.toInt());
+
+                                }else{
+                                  setState(() {
+                                    voterCaandidatllerVisible =! voterCaandidatllerVisible;
+                                    memorisationPopup=false;
+
+
+                                  });
+                                }
+
+                              },
+                              child: Container(
+                                margin: EdgeInsets.only(left: 8),
+                                width: 110,
+                                height: 110,
+
+                                decoration: BoxDecoration(
+                                    color: languageController.last==false?Color(0xff2A54C1):kEncoursColor,
+                                    borderRadius: BorderRadius.circular(16)
+                                ),
+                                child: Center(
+                                  child: languageController.last==false? Icon(Icons.arrow_forward_ios_outlined,size: 60,color: Colors.white,):Icon(Icons.check,size: 60,color: Colors.white,),
+                                ),
+                              ),
+                            ),*/
+
+                            InkWell(
+                              onTap: _onNextTap,
+                              child: Container(
+                                margin: const EdgeInsets.only(left: 8),
+                                width: 110,
+                                height: 110,
+                                decoration: BoxDecoration(
+                                  color: !languageController.last.value && !tampon
+                                      ? Colors.grey // Couleur grise pour désactiver le bouton
+                                      : kEncoursColor, // Couleur active si la condition n'est pas remplie
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: Center(
+                                  child: languageController.last.value
+                                      ? Icon(Icons.check, size: 60, color: Colors.white,)
+                                      : Icon(Icons.arrow_forward_ios_outlined, size: 60, color: Colors.white,),
+                                ),
+                              ),
+                            )
+
+
+                          ],
+                        ),
+                      )
+                    ],
+                  ),
+                ),
+                /*memorisationPopup
+                    ? Opacity(
+                  opacity: 0.90,
+                  child: Container(
+                    width: _overlayWidth(context, 497),
+                    height: 280,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(15),
+                      color: Colors.white,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Color(0x33000000),
+                          blurRadius: 40,
+                          offset: Offset(0, 4),
+                          spreadRadius: 0,
+                        )
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 497,
+                          height: 44,
+                          decoration: const BoxDecoration(
+                            borderRadius: BorderRadius.only(topLeft: Radius.circular(15),topRight: Radius.circular(15) ),
+                            color: kEncoursColor,
+
+                          ),
+                          child:  Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 15.0,vertical: 8),
+                            child: Text('alda'.tr.toUpperCase(),style: TextStyle(fontSize: 20,color: Colors.white,fontFamily: 'openSans',fontWeight: FontWeight.w600),),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0,vertical: 10),
+                          child: Container(
+                            margin: EdgeInsets.all(15),
+                            child: Text('lesHesitation'.tr,
+                              style: TextStyle(fontSize: 20,fontWeight: FontWeight.w400,),
+                            ),
+                          ),
+                        ),
+
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 40.0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: [
+                              GestureDetector(
+                                onTap: (){
+                                  setState(() {
+                                    memorisationPopup =! memorisationPopup;
+                                  });
+                                },
+                                child: Container(
+                                  width: 144,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                      color: Colors.grey,
+                                      borderRadius: BorderRadius.circular(5)
+                                  ),
+                                  child: Center(child: Text('lesAnnulation'.tr,style: TextStyle(color: Colors.white,fontWeight: FontWeight.w400,fontSize: 16),)),
+                                ),
+                              ),
+                              Container(
+                                width: 144,
+                                height: 40,
+                                clipBehavior: Clip.antiAlias,
+                                decoration: ShapeDecoration(
+                                  color: kEncoursColor,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                                ),
+                                child: Center(child: Text('lesConf'.tr,style: TextStyle(color: Colors.white,fontWeight: FontWeight.w400,fontSize: 16),)),
+                              ),
+                            ],
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                )
+                    : SizedBox.shrink(),*/
+                /*voterCaandidatllerVisible
+                    ? Positioned(
+                  top: 35,
+                  right: 129,
+                  child: GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        voterCaandidatllerVisible = false;
+                      });
+                    },
+                    child: Align(
+                      alignment: Alignment.topRight,
+                      child: Opacity(
+                        opacity: 0.90,
+                        child: Container(
+                          height: 30,
+                          width: 30,
+                          decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(30),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Color(0x33000000),
+                                  blurRadius: 40,
+                                  offset: Offset(0, 4),
+                                  spreadRadius: 0,
+                                )
+                              ]),
+                          child: Icon(
+                            Icons.close,
+                            size: 30,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+                    : const SizedBox.shrink(),*/
+                /// Al ada
+                languageController.lotStatus.value == true && languageController.statusAda.value == false
+                    ? Positioned(
+                  top: isPhone ? 12 : 70,
+                  left: isPhone ? 12 : null,
+                  right: isPhone ? 12 : null,
+                  child: Column(
+                    children: [
+                      Center(
+                        child: Container(
+                          width: isPhone ? null : 564,
+                          height: isPhone ? null : 500,
+                          decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.9),
+                              borderRadius: BorderRadius.circular(15),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x33000000),
+                                  blurRadius: 40,
+                                  offset: Offset(0, 4),
+                                  spreadRadius: 0,
+                                )
+                              ]),
+                          child: Column(
+                            mainAxisSize: isPhone ? MainAxisSize.min : MainAxisSize.max,
+                            children: [
+                              Container(
+                                width: 780,
+                                height: 59,
+                                decoration: const BoxDecoration(
+                                    color: kEncoursColor,
+                                    borderRadius: BorderRadius.only(
+                                        topRight: Radius.circular(15),
+                                        topLeft: Radius.circular(15))),
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: isPhone ? 16.0 : 25.0),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                    children:  [
+                                      Text(
+                                        "alda".tr,
+                                        style: TextStyle(
+                                            fontSize: 20,
+                                            fontFamily: 'openSans',
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.white),
+                                      ),
+                                      GestureDetector(
+                                        onTap: () {
+                                          setState(() {
+                                            voterCaandidatllerVisible = false;
+                                          });
+                                        },
+                                        child: Align(
+                                          alignment: Alignment.topRight,
+                                          child: Opacity(
+                                            opacity: 0.90,
+                                            child: Container(
+                                              height: 30,
+                                              width: 30,
+                                              decoration: BoxDecoration(
+                                                  color: Colors.white,
+                                                  borderRadius: BorderRadius.circular(30),
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: Color(0x33000000),
+                                                      blurRadius: 40,
+                                                      offset: Offset(0, 4),
+                                                      spreadRadius: 0,
+                                                    )
+                                                  ]),
+                                              child: Icon(
+                                                Icons.close,
+                                                size: 30,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: isPhone ? 16.0 : 30.0, vertical: isPhone ? 10 : 15),
+                                child: Align(
+                                    alignment: Alignment.topLeft,
+                                    child: Text(
+                                      "lesIndication".tr,
+                                      style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w400,
+                                          fontFamily: 'openSans',
+                                          color: kEncoursColor),
+                                    )),
+                              ),
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: isPhone ? 16.0 : 35.0, vertical: isPhone ? 6 : 10),
+                                child: Align(
+                                    alignment: Alignment.topLeft,
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: 8,
+                                          height: 8,
+                                          decoration: BoxDecoration(
+                                              color: const Color(0xff151414),
+                                              borderRadius:
+                                              BorderRadius.circular(
+                                                  16)),
+                                        ),
+                                        const SizedBox(
+                                          width: 10,
+                                        ),
+                                         Flexible(child: Text(
+                                          "lesEnchainement".tr,
+                                          style: TextStyle(
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.w400,
+                                              fontFamily: 'openSans',
+                                              color: Color(0xff151414)),
+                                        ))
+                                      ],
+                                    )),
+                              ),
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: isPhone ? 16.0 : 35.0, vertical: isPhone ? 6 : 10),
+                                child: Align(
+                                    alignment: Alignment.topLeft,
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: 8,
+                                          height: 8,
+                                          decoration: BoxDecoration(
+                                              color: const Color(0xff151414),
+                                              borderRadius:
+                                              BorderRadius.circular(
+                                                  16)),
+                                        ),
+                                        const SizedBox(
+                                          width: 10,
+                                        ),
+                                         Flexible(child: Text(
+                                          "lesPrononciation".tr,
+                                          style: TextStyle(
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.w400,
+                                              fontFamily: 'openSans',
+                                              color: Color(0xff151414)),
+                                        ))
+                                      ],
+                                    )),
+                              ),
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: isPhone ? 16.0 : 35.0, vertical: isPhone ? 6 : 10),
+                                child: Align(
+                                    alignment: Alignment.topLeft,
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: 8,
+                                          height: 8,
+                                          decoration: BoxDecoration(
+                                              color: const Color(0xff151414),
+                                              borderRadius:
+                                              BorderRadius.circular(
+                                                  16)),
+                                        ),
+                                        const SizedBox(
+                                          width: 10,
+                                        ),
+                                         Flexible(child: Text(
+                                          "lesRespect".tr,
+                                          style: TextStyle(
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.w400,
+                                              fontFamily: 'openSans',
+                                              color: Color(0xff151414)),
+                                        ))
+                                      ],
+                                    )),
+                              ),
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: isPhone ? 16.0 : 30.0, vertical: isPhone ? 10 : 15),
+                                child: Align(
+                                    alignment: Alignment.topLeft,
+                                    child: Row(
+                                      children: [
+                                         Text(
+                                          "lesVotes".tr,
+                                          style: TextStyle(
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.w600,
+                                              fontFamily: 'openSans',
+                                              color: Color(0xff151414)),
+                                        ),
+                                        const SizedBox(
+                                          width: 20,
+                                        ),
+                                        Flexible(child: Text(
+                                          "${languageController.nomCandidatEncours}  ${languageController.prenomCandidatEncours}",
+                                          style:  TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w800,
+                                              fontFamily: 'openSans',
+                                              color: Color(0xff151414)
+                                          ),
+                                          maxLines: 1, // Set the maximum number of lines
+                                          overflow: TextOverflow.ellipsis,
+                                        )),
+                                      ],
+                                    )),
+                              ),
+                              SizedBox(height: isPhone ? 8 : 50,),
+                              isPhone
+                                  ? _buildPhoneAdaNote(timestamp)
+                                  : Row(
+                                children: [
+                                  Padding(padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 10),
+                                    child: Container(
+                                      width: MediaQuery.of(context).size.width / 2, // Réduisez la largeur
+                                      height: 81,
+                                      decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius:
+                                          BorderRadius.circular(8),
+                                          boxShadow: const [
+                                            BoxShadow(
+                                              color: Color(0x19000000),
+                                              blurRadius: 30,
+                                              offset: Offset(0, 10),
+                                              spreadRadius: 0,
+                                            )
+                                          ]
+                                      ),
+                                      child: Padding(
+                                        padding:
+                                        const EdgeInsets.symmetric(horizontal: 38.0),
+                                        child: Row(
+
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            GestureDetector(
+                                              onTap: () {
+                                                noteController.decrementNote();
+                                              },
+                                              child: Container(
+                                                width: 40,
+                                                height: 65,
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white,
+                                                  borderRadius:
+                                                  BorderRadius
+                                                      .circular(11),
+                                                  border: Border.all(
+                                                      color:
+                                                      kEncoursColor),
+                                                ),
+                                                child: const Center(
+                                                  child: Text(
+                                                    '-',
+                                                    style: TextStyle(
+                                                        fontSize: 30,
+                                                        color:
+                                                        kEncoursColor,
+                                                        fontWeight:
+                                                        FontWeight
+                                                            .bold),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(width: 20,),
+                                            SizedBox(
+                                              width: 60,
+                                              height: 60,
+                                              child: Obx(() => Text(
+                                                '${noteController.note}',
+                                                style: const TextStyle(
+                                                    color:
+                                                    kEncoursColor,
+                                                    fontWeight:
+                                                    FontWeight
+                                                        .bold,
+                                                    fontSize: 50),
+                                              )),
+                                            ),
+                                            GestureDetector(
+                                              onTap: () {
+                                                noteController.incrementNote();
+                                              },
+                                              child: Container(
+                                                width: 40,
+                                                height: 65,
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white,
+                                                  borderRadius:
+                                                  BorderRadius
+                                                      .circular(11),
+                                                  border: Border.all(
+                                                      color:
+                                                      kEncoursColor),
+                                                ),
+                                                child: const Center(
+                                                  child: Text(
+                                                    '+',
+                                                    style: TextStyle(
+                                                        fontSize: 30,
+                                                        color:
+                                                        kEncoursColor,
+                                                        fontWeight:
+                                                        FontWeight
+                                                            .bold),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            //SizedBox(width: 20,),
+                                            SizedBox(
+                                              child: Text('/',style: const TextStyle(
+                                                  color:
+                                                  kEncoursColor,
+                                                  fontWeight:
+                                                  FontWeight.w400,
+                                                  fontSize: 50)),
+                                            ),
+                                            SizedBox(width: 5,),
+                                            SizedBox(
+                                              child: Text('10',style: const TextStyle(
+                                                  color:
+                                                  kEncoursColor,
+                                                  fontWeight:
+                                                  FontWeight.bold,
+                                                  fontSize: 50)),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  GestureDetector(
+                                    onTap: () => _submitAdaNote(timestamp),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                                      child: Container(
+                                        width: 90,
+                                        height: 81,
+                                        decoration: BoxDecoration(
+                                          color: kEncoursColor,
+                                          borderRadius:
+                                          BorderRadius.circular(10),
+
+                                        ),
+                                        child: Icon(
+                                          Icons.check,
+                                          color: Colors.white,
+                                          size: 50,
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                ],
+                              ),
+                              /*Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 15.0,vertical: 10),
+                                child: Row(
+                                  children: [
+                                    SizedBox(
+                                        child: Text('vos notes'.toUpperCase(),style: TextStyle(fontSize: 16,fontWeight: FontWeight.w400,fontFamily: "openSans"),)
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 15.0),
+                                    child: Row(
+                                      children: [
+                                        Text("MEMORISATION :",style: TextStyle(fontSize: 20,fontWeight: FontWeight.w600,fontFamily: 'openSans'),),
+                                        SizedBox(width: 10,),
+                                        Text('55 / 60',style: TextStyle(fontSize: 20,fontWeight: FontWeight.w800,fontFamily: 'openSans'))
+
+                                      ],
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 15.0),
+                                    child: Row(
+                                      children: [
+                                        Text("TAJWEED :",style: TextStyle(fontSize: 20,fontWeight: FontWeight.w600,fontFamily: 'openSans'),),
+                                        SizedBox(width: 10,),
+                                        Text('25 / 30',style: TextStyle(fontSize: 20,fontWeight: FontWeight.w800,fontFamily: 'openSans'))
+
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              )*/
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+                    : const SizedBox.shrink(),
+
+                /// check vote
+                isCheckVisible
+                    ? Container(
+                      width: _overlayWidth(context, 523),
+                      height: 301,
+                      decoration: BoxDecoration(
+                        color: Colors.green,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Color(0x33000000),
+                            blurRadius: 40,
+                            offset: Offset(0, 4),
+                            spreadRadius: 0,
+                          )
+                        ],
+                      ),
+                     child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10.0),
+                          child: Container(
+                            width: 68,
+                            height: 68,
+                            decoration: const BoxDecoration(
+                                image: DecorationImage(
+                                    image: AssetImage('assets/images/check.png')
+                                )
+                            ),
+                          ),
+                        ),
+                         Padding(
+                          padding: EdgeInsets.symmetric(vertical: 10),
+                          child: Text('succe'.tr,style: TextStyle(color: Colors.white,fontSize: 25,fontFamily: 'openSans',fontWeight: FontWeight.w500,)),
+                        ),
+                         Text('note'.tr,style: TextStyle(fontSize: 18,fontFamily: 'openSans',fontWeight: FontWeight.w300,color: Colors.white),),
+                        GestureDetector(
+                          onTap: (){
+                            setState(() {
+                              isCheckVisible =! isCheckVisible;
+                              memorisationPopup=false;
+                              voterCaandidatllerVisible=false;
+                             // tampon = true;
+                              isNot=true;
+                              languageController.statusAda.value=true;
+                            });
+
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 35.0),
+                            child: Container(
+                              width: 183,
+                              height: 46,
+                              decoration: BoxDecoration(
+                                  color: Colors.grey.withOpacity(0.4)
+                              ),
+                              child: GestureDetector(
+                                onTap: () async {
+                                  await languageController.fetchListCandidatsEnCours(1);
+
+                                  setState(() {
+                                    //tampon = true;
+                                    isCheckVisible =! isCheckVisible;
+                                    memorisationPopup=false;
+                                    voterCaandidatllerVisible=false;
+                                    // tampon = true;
+                                    isNot=true;
+                                    languageController.statusAda.value=true;
+                                  });
+                                },
+                                  child: Center(child: Text('OK',style: TextStyle(fontSize: 18,fontWeight: FontWeight.w700,fontFamily: 'openSans',color: Colors.white),),)
+                              ),
+                            ),
+                          ),
+                        )
+                      ],
+                    ),
+                )
+                    : const SizedBox.shrink(),
+
+                /// enttente question
+               /* (!languageController.lastCandidat.value  && !languageController.last.value )
+                    ?  Container(
+                 width: MediaQuery.of(context).size.width,
+                 height: MediaQuery.of(context).size.height-360,
+                 color: Colors.transparent,
+                 child: Stack(
+                   alignment: Alignment.center,
+                   children: [
+                     languageController.statusQuestion.value==true && languageController.statusNote.value==true
+                         ? Opacity(
+                       opacity: 0.90,
+                       child: Container(
+                         width: _overlayWidth(context, 523),
+                         height: 301,
+                         decoration: BoxDecoration(
+                           borderRadius: BorderRadius.circular(15),
+                           color: Colors.green,
+                           boxShadow: [
+                             BoxShadow(
+                               color: Color(0x33000000),
+                               blurRadius: 40,
+                               offset: Offset(0, 4),
+                               spreadRadius: 0,
+                             )
+                           ],
+                         ),
+                         child: Center(child: Text(
+                             "attente".tr,
+                             style: TextStyle(
+                                 fontSize: 19,
+                                 fontWeight: FontWeight.w400,
+                                 color: Color(0xff151414)
+                             )
+                         ),),
+                       ),
+                     )
+                         : SizedBox.shrink(),
+                   ],
+                 )
+               )
+                    : SizedBox.shrink(),*/
+
+                (!languageController.statusQuestion.value==false && languageController.statusQuestion.value==false && languageController.statusNote.value==true)
+                    ?  Container(
+                    width: MediaQuery.of(context).size.width,
+                    height: MediaQuery.of(context).size.height-360,
+                    color: Colors.transparent,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        !languageController.statusQuestion.value==false && languageController.statusNote.value==true
+                            ? Opacity(
+                          opacity: 0.90,
+                          child: Container(
+                            width: _overlayWidth(context, 497),
+                            height: 280,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(15),
+                              color: Colors.green,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Color(0x33000000),
+                                  blurRadius: 40,
+                                  offset: Offset(0, 4),
+                                  spreadRadius: 0,
+                                )
+                              ],
+                            ),
+                            child: Center(child: Text(
+                                "attente".tr,
+                                style: TextStyle(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w400,
+                                    color: Colors.white
+                                )
+                            ),),
+                          ),
+                        )
+                            : SizedBox.shrink(),
+                      ],
+                    )
+                )
+                    : SizedBox.shrink(),
+
+
+                /// last candidat
+                (!languageController.lastCandidat.value  && languageController.last.value && languageController.statusAda.value == true && languageController.lotStatus.value==true)
+                    ?  Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        (languageController.last.value )
+                            ? Opacity(
+                          opacity: 0.98,
+                          child: Container(
+                            width: _overlayWidth(context, 497),
+                            height: 280,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(15),
+                              color: Colors.green,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Color(0x33000000),
+                                  blurRadius: 40,
+                                  offset: Offset(0, 4),
+                                  spreadRadius: 0,
+                                )
+                              ],
+                            ),
+                            child: Center(child: Text(
+                                "candidat".tr,
+                                style: TextStyle(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w400,
+                                    color: Colors.white
+                                )
+                            ),),
+                          ),
+                        )
+                            : SizedBox.shrink(),
+                      ],
+                    )
+                    : SizedBox.shrink(),
+              ///resultat
+                (languageController.lastCandidat.value  && languageController.last.value && languageController.statusAda.value == true && languageController.lotStatus.value==true)
+                    ? Opacity(
+                  opacity: 0.90,
+                  child: Container(
+                    width: _overlayWidth(context, 497),
+                    height: 280,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(15),
+                      color: Colors.green,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Color(0x33000000),
+                          blurRadius: 40,
+                          offset: Offset(0, 4),
+                          spreadRadius: 0,
+                        )
+                      ],
+                    ),
+                    child: Center(child: Text(
+                        "result".tr,
+                        style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w400,
+                            color: Colors.white
+                        )
+                    ),),
+                  ),
+                )
+                    : SizedBox.shrink(),
+
+                _isLoading
+                    ? Opacity(
+                  opacity: 0.90,
+                  child: Container(
+                    width: _overlayWidth(context, 497),
+                    height: 280,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(15),
+                      color: Colors.green,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Color(0x33000000),
+                          blurRadius: 40,
+                          offset: Offset(0, 4),
+                          spreadRadius: 0,
+                        )
+                      ],
+                    ),
+                    child: Center(child: Text(
+                        "result".tr,
+                        style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w400,
+                            color: Colors.white
+                        )
+                    ),),
+                  ),
+                )
+                    : SizedBox.shrink(),
+
+                executedQuestionSuivant
+                    ? Opacity(
+                  opacity: 0.90,
+                  child: Container(
+                    width: _overlayWidth(context, 497),
+                    height: 280,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(15),
+                      color: Colors.green,
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x33000000),
+                          blurRadius: 40,
+                          offset: Offset(0, 4),
+                          spreadRadius: 0,
+                        )
+                      ],
+                    ),
+                    child: Center(child: Text(
+                        "attente".tr,
+                        style: const TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w400,
+                            color: Colors.white
+                        )
+                    ),),
+                  ),
+                )
+                    : SizedBox.shrink(),
+
+                /// entente lot
+                statusLotEnAttente
+                    ? Container(
+                      width: MediaQuery.of(context).size.width,
+                      height: MediaQuery.of(context).size.height,
+                      color: Colors.transparent,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Opacity(
+                          opacity: 0.90,
+                          child: Container(
+                          width: _overlayWidth(context, 497),
+                          height: 280,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(15),
+                            color: Colors.green,
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x33000000),
+                                blurRadius: 40,
+                                offset: Offset(0, 4),
+                                spreadRadius: 0,
+                              )
+                            ],
+                          ),
+                          child: Center(child: Text(
+                              "ententLot".tr,
+                              style: const TextStyle(
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w400,
+                                  color: Colors.white
+                              )
+                          ),),
+                  ),
+                ),
+                        ],
+                      ),
+                    )
+                    : SizedBox.shrink()
+
+
+              ],
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+  /// Largeur d'un panneau superposé : celle de la tablette, réduite sur
+  /// les petits écrans pour ne pas dépasser.
+  double _overlayWidth(BuildContext context, double width) {
+    final available = MediaQuery.of(context).size.width - 32;
+    return width < available ? width : available;
+  }
+
+  static const double _phoneHeaderContentHeight = 64;
+  static const double _phoneActionBarHeight = 132;
+
+  double _phonePdfHeight(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final h = media.size.height -
+        media.padding.top -
+        _phoneHeaderContentHeight -
+        _phoneActionBarHeight -
+        media.padding.bottom -
+        8 - // marge basse de la barre
+        16; // marge verticale autour du PDF
+    return h < 120 ? 120 : h;
+  }
+
+  /// En-tête compact pour téléphone : nom sur une ligne, puis âge, pays
+  /// et riwaya sur une seconde ligne.
+  Widget _buildPhoneHeader(BuildContext context) {
+    final pays = languageController.paysCandidatEncours
+        .toString()
+        .replaceAll("République du ", "")
+        .replaceAll("République fédérale du", "")
+        .replaceAll("République de ", "");
+    const white = TextStyle(
+        color: Colors.white,
+        fontFamily: 'openSans',
+        fontWeight: FontWeight.w700);
+    final age = UtilitiesClass.calculerAgeFromString(
+        languageController.ageCandidatEncours.toString());
+    final flag = languageController.flag.value;
+    return Container(
+      color: kAppBarColor,
+      padding: EdgeInsets.only(
+          top: MediaQuery.of(context).padding.top, right: 12),
+      height: MediaQuery.of(context).padding.top + _phoneHeaderContentHeight,
+      child: Row(
+        children: [
+          IconButton(
+            icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+            onPressed: () {
+              languageController.loadSelectedLanguage();
+              Navigator.of(context).pop();
+            },
+          ),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: 34,
+                child: CircleAvatar(
+                  radius: 17,
+                  child: ClipOval(
+                    child: UtilitiesClass.buildCachedNetworkImage(
+                        languageController.imageCandidatEncours.toString(),
+                        34,
+                        34),
+                  ),
+                ),
+              ),
+              Text(languageController.numeroCandidatEncours.toString(),
+                  style: white.copyWith(fontSize: 13)),
+            ],
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${languageController.nomCandidatEncours}  ${languageController.prenomCandidatEncours}',
+                  style: white.copyWith(fontSize: 15),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    if (flag.isNotEmpty) ...[
+                      Container(
+                        width: 22,
+                        height: 16,
+                        decoration: BoxDecoration(
+                            image: DecorationImage(image: NetworkImage(flag))),
+                      ),
+                      const SizedBox(width: 4),
+                    ],
+                    Expanded(
+                      child: Text(
+                        '$age ans · $pays · ${languageController.riwayaCandidatEncours}',
+                        style: white.copyWith(
+                            fontSize: 12, fontWeight: FontWeight.w600),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            width: 14,
+            height: 14,
+            decoration: BoxDecoration(
+                color: color, borderRadius: BorderRadius.circular(7)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Barre des pénalités pour téléphone : 2 rangées de 3 boutons, puis le
+  /// bouton « suivant » à droite.
+  Widget _buildPhoneActionBar(BuildContext context, int timestamp) {
+    Widget item(Map<String, dynamic> item) {
+      return Expanded(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: () => _onPenaltyTap(item, timestamp),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 34,
+                height: 40,
+                decoration: BoxDecoration(
+                  image: DecorationImage(
+                    image: AssetImage(item['image'] as String),
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(item['text'] as String,
+                    style: const TextStyle(fontSize: 12, height: 1.2)),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final rows = <Widget>[];
+    for (var i = 0; i < dataList.length; i += 3) {
+      rows.add(Expanded(
+        child: Row(
+          children: [
+            for (var j = i; j < i + 3; j++)
+              j < dataList.length ? item(dataList[j]) : const Spacer(),
+          ],
+        ),
+      ));
+    }
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+          4, 0, 4, 8 + MediaQuery.of(context).padding.bottom),
+      child: SizedBox(
+        height: _phoneActionBarHeight,
+        child: Row(
+          children: [
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                decoration: ShapeDecoration(
+                  color: Colors.white,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10)),
+                  shadows: const [
+                    BoxShadow(
+                      color: Color(0x3F000000),
+                      blurRadius: 30,
+                      offset: Offset(0, 4),
+                    )
+                  ],
+                ),
+                child: Column(children: rows),
+              ),
+            ),
+            InkWell(
+              onTap: _onNextTap,
+              child: Container(
+                margin: const EdgeInsets.only(left: 6),
+                width: 76,
+                decoration: BoxDecoration(
+                  color: !languageController.last.value && !tampon
+                      ? Colors.grey
+                      : kEncoursColor,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Center(
+                  child: languageController.last.value
+                      ? const Icon(Icons.check, size: 44, color: Colors.white)
+                      : const Icon(Icons.arrow_forward_ios_outlined,
+                          size: 44, color: Colors.white),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Saisie de la note « al ada » sur téléphone : compteur centré puis
+  /// bouton de validation pleine largeur.
+  Widget _buildPhoneAdaNote(int timestamp) {
+    Widget stepButton(String label, VoidCallback onTap) {
+      return GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 48,
+          height: 56,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(color: kEncoursColor),
+          ),
+          child: Center(
+            child: Text(label,
+                style: const TextStyle(
+                    fontSize: 30,
+                    color: kEncoursColor,
+                    fontWeight: FontWeight.bold)),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x19000000),
+                  blurRadius: 30,
+                  offset: Offset(0, 10),
+                )
+              ],
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                stepButton('-', noteController.decrementNote),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Obx(() => Text(
+                          '${noteController.note} / 10',
+                          style: const TextStyle(
+                              color: kEncoursColor,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 40),
+                        )),
+                  ),
+                ),
+                stepButton('+', noteController.incrementNote),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          GestureDetector(
+            onTap: () => _submitAdaNote(timestamp),
+            child: Container(
+              height: 56,
+              decoration: BoxDecoration(
+                color: kEncoursColor,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Center(
+                child: Icon(Icons.check, color: Colors.white, size: 40),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _onPenaltyTap(Map<String, dynamic> item, int timestamp) {
+    final bool isPhone = Responsive.isPhone(context);
                                         log("double ${item['note']}");
 
 
@@ -942,7 +2213,7 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
                                                   opacity: 0.90,
                                                   child: Container(
                                                     width: 497,
-                                                    height: 290,
+                                                    height: isPhone ? null : 290,
                                                     decoration: BoxDecoration(
                                                       borderRadius: BorderRadius.circular(15),
                                                       color: Colors.white,
@@ -957,6 +2228,7 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
 
                                                     ),
                                                     child: Column(
+                                                      mainAxisSize: isPhone ? MainAxisSize.min : MainAxisSize.max,
                                                       children: [
                                                         Container(
                                                           width: 497,
@@ -974,19 +2246,19 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
                                                         Padding(
                                                           padding: const EdgeInsets.symmetric(horizontal: 20.0,vertical: 10),
                                                           child: Container(
-                                                            margin: EdgeInsets.all(15),
+                                                            margin: EdgeInsets.all(isPhone ? 4 : 15),
                                                             child: Text('${item['message']}',
-                                                              style: TextStyle(fontSize: 20,fontWeight: FontWeight.w400,),
+                                                              style: TextStyle(fontSize: isPhone ? 17 : 20,fontWeight: FontWeight.w400,),
                                                             ),
                                                           ),
                                                         ),
 
                                                         Padding(
-                                                          padding: const EdgeInsets.symmetric(vertical: 40.0),
+                                                          padding: EdgeInsets.symmetric(vertical: isPhone ? 20.0 : 40.0, horizontal: isPhone ? 8.0 : 0),
                                                           child: Row(
                                                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                                                             children: [
-                                                              GestureDetector(
+                                                              Flexible(child: GestureDetector(
                                                                 onTap: (){
                                                                   Navigator.pop(context);
                                                                 },
@@ -999,8 +2271,9 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
                                                                   ),
                                                                   child: Center(child: Text('lesAnnulation'.tr,style: TextStyle(color: Colors.white,fontWeight: FontWeight.w400,fontSize: 16),)),
                                                                 ),
-                                                              ),
-                                                              Container(
+                                                              )),
+                                                              if (isPhone) const SizedBox(width: 12),
+                                                              Flexible(child: Container(
                                                                 width: 144,
                                                                 height: 40,
                                                                 clipBehavior: Clip.antiAlias,
@@ -1026,7 +2299,7 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
                                                                       Navigator.pop(context);
                                                                     },
                                                                     child: Center(child: Text('lesConf'.tr,style: TextStyle(color: Colors.white,fontWeight: FontWeight.w400,fontSize: 16),))),
-                                                              ),
+                                                              )),
                                                             ],
                                                           ),
                                                         )
@@ -1039,67 +2312,9 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
                                           );
                                         }
 
-                                      },
-                                      child: SizedBox(
-                                        width: 80,
-                                        height: 100,
-                                        child: Column(
-                                          children: [
-                                            Container(
-                                              width: 50,
-                                              height: 60,
-                                              decoration: BoxDecoration(
-                                                image: DecorationImage(
-                                                  image: AssetImage(item['image'] as String),
-                                                  fit: BoxFit.cover,
-                                                ),
-                                              ),
-                                            ),
-                                            SizedBox(
-                                              height: 18,
-                                              child: Text(item['text'] as String),
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
+  }
 
-
-                            /*InkWell(
-                              onTap: () async {
-                                if(!languageController.last.value){
-                                  await languageController.fetchListCandidatsEnCours(languageController.idConcour.toInt());
-
-                                }else{
-                                  setState(() {
-                                    voterCaandidatllerVisible =! voterCaandidatllerVisible;
-                                    memorisationPopup=false;
-
-
-                                  });
-                                }
-
-                              },
-                              child: Container(
-                                margin: EdgeInsets.only(left: 8),
-                                width: 110,
-                                height: 110,
-
-                                decoration: BoxDecoration(
-                                    color: languageController.last==false?Color(0xff2A54C1):kEncoursColor,
-                                    borderRadius: BorderRadius.circular(16)
-                                ),
-                                child: Center(
-                                  child: languageController.last==false? Icon(Icons.arrow_forward_ios_outlined,size: 60,color: Colors.white,):Icon(Icons.check,size: 60,color: Colors.white,),
-                                ),
-                              ),
-                            ),*/
-
-                            InkWell(
-                              onTap: () async {
+  Future<void> _onNextTap() async {
                                 log("message ttampon $tampon  // ${languageController.last.value} ");
                                 if (!languageController.last.value ) {
                                   //await languageController.fetchListCandidatsEnCours(languageController.idConcour.toInt());
@@ -1139,497 +2354,9 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
 
 
                                 }
-                              },
-                              child: Container(
-                                margin: const EdgeInsets.only(left: 8),
-                                width: 110,
-                                height: 110,
-                                decoration: BoxDecoration(
-                                  color: !languageController.last.value && !tampon
-                                      ? Colors.grey // Couleur grise pour désactiver le bouton
-                                      : kEncoursColor, // Couleur active si la condition n'est pas remplie
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: Center(
-                                  child: languageController.last.value
-                                      ? Icon(Icons.check, size: 60, color: Colors.white,)
-                                      : Icon(Icons.arrow_forward_ios_outlined, size: 60, color: Colors.white,),
-                                ),
-                              ),
-                            )
+  }
 
-
-                          ],
-                        ),
-                      )
-                    ],
-                  ),
-                ),
-                /*memorisationPopup
-                    ? Opacity(
-                  opacity: 0.90,
-                  child: Container(
-                    width: 497,
-                    height: 280,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(15),
-                      color: Colors.white,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color(0x33000000),
-                          blurRadius: 40,
-                          offset: Offset(0, 4),
-                          spreadRadius: 0,
-                        )
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        Container(
-                          width: 497,
-                          height: 44,
-                          decoration: const BoxDecoration(
-                            borderRadius: BorderRadius.only(topLeft: Radius.circular(15),topRight: Radius.circular(15) ),
-                            color: kEncoursColor,
-
-                          ),
-                          child:  Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 15.0,vertical: 8),
-                            child: Text('alda'.tr.toUpperCase(),style: TextStyle(fontSize: 20,color: Colors.white,fontFamily: 'openSans',fontWeight: FontWeight.w600),),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0,vertical: 10),
-                          child: Container(
-                            margin: EdgeInsets.all(15),
-                            child: Text('lesHesitation'.tr,
-                              style: TextStyle(fontSize: 20,fontWeight: FontWeight.w400,),
-                            ),
-                          ),
-                        ),
-
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 40.0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: [
-                              GestureDetector(
-                                onTap: (){
-                                  setState(() {
-                                    memorisationPopup =! memorisationPopup;
-                                  });
-                                },
-                                child: Container(
-                                  width: 144,
-                                  height: 40,
-                                  decoration: BoxDecoration(
-                                      color: Colors.grey,
-                                      borderRadius: BorderRadius.circular(5)
-                                  ),
-                                  child: Center(child: Text('lesAnnulation'.tr,style: TextStyle(color: Colors.white,fontWeight: FontWeight.w400,fontSize: 16),)),
-                                ),
-                              ),
-                              Container(
-                                width: 144,
-                                height: 40,
-                                clipBehavior: Clip.antiAlias,
-                                decoration: ShapeDecoration(
-                                  color: kEncoursColor,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                                ),
-                                child: Center(child: Text('lesConf'.tr,style: TextStyle(color: Colors.white,fontWeight: FontWeight.w400,fontSize: 16),)),
-                              ),
-                            ],
-                          ),
-                        )
-                      ],
-                    ),
-                  ),
-                )
-                    : SizedBox.shrink(),*/
-                /*voterCaandidatllerVisible
-                    ? Positioned(
-                  top: 35,
-                  right: 129,
-                  child: GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        voterCaandidatllerVisible = false;
-                      });
-                    },
-                    child: Align(
-                      alignment: Alignment.topRight,
-                      child: Opacity(
-                        opacity: 0.90,
-                        child: Container(
-                          height: 30,
-                          width: 30,
-                          decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(30),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Color(0x33000000),
-                                  blurRadius: 40,
-                                  offset: Offset(0, 4),
-                                  spreadRadius: 0,
-                                )
-                              ]),
-                          child: Icon(
-                            Icons.close,
-                            size: 30,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                )
-                    : const SizedBox.shrink(),*/
-                /// Al ada
-                languageController.lotStatus.value == true && languageController.statusAda.value == false
-                    ? Positioned(
-                  top: 70,
-                  child: Column(
-                    children: [
-                      Center(
-                        child: Container(
-                          width: 564,
-                          height: 500,
-                          decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.9),
-                              borderRadius: BorderRadius.circular(15),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x33000000),
-                                  blurRadius: 40,
-                                  offset: Offset(0, 4),
-                                  spreadRadius: 0,
-                                )
-                              ]),
-                          child: Column(
-                            children: [
-                              Container(
-                                width: 780,
-                                height: 59,
-                                decoration: const BoxDecoration(
-                                    color: kEncoursColor,
-                                    borderRadius: BorderRadius.only(
-                                        topRight: Radius.circular(15),
-                                        topLeft: Radius.circular(15))),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 25.0),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                    children:  [
-                                      Text(
-                                        "alda".tr,
-                                        style: TextStyle(
-                                            fontSize: 20,
-                                            fontFamily: 'openSans',
-                                            fontWeight: FontWeight.w600,
-                                            color: Colors.white),
-                                      ),
-                                      GestureDetector(
-                                        onTap: () {
-                                          setState(() {
-                                            voterCaandidatllerVisible = false;
-                                          });
-                                        },
-                                        child: Align(
-                                          alignment: Alignment.topRight,
-                                          child: Opacity(
-                                            opacity: 0.90,
-                                            child: Container(
-                                              height: 30,
-                                              width: 30,
-                                              decoration: BoxDecoration(
-                                                  color: Colors.white,
-                                                  borderRadius: BorderRadius.circular(30),
-                                                  boxShadow: [
-                                                    BoxShadow(
-                                                      color: Color(0x33000000),
-                                                      blurRadius: 40,
-                                                      offset: Offset(0, 4),
-                                                      spreadRadius: 0,
-                                                    )
-                                                  ]),
-                                              child: Icon(
-                                                Icons.close,
-                                                size: 30,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 30.0, vertical: 15),
-                                child: Align(
-                                    alignment: Alignment.topLeft,
-                                    child: Text(
-                                      "lesIndication".tr,
-                                      style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w400,
-                                          fontFamily: 'openSans',
-                                          color: kEncoursColor),
-                                    )),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 35.0, vertical: 10),
-                                child: Align(
-                                    alignment: Alignment.topLeft,
-                                    child: Row(
-                                      children: [
-                                        Container(
-                                          width: 8,
-                                          height: 8,
-                                          decoration: BoxDecoration(
-                                              color: const Color(0xff151414),
-                                              borderRadius:
-                                              BorderRadius.circular(
-                                                  16)),
-                                        ),
-                                        const SizedBox(
-                                          width: 10,
-                                        ),
-                                         Text(
-                                          "lesEnchainement".tr,
-                                          style: TextStyle(
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.w400,
-                                              fontFamily: 'openSans',
-                                              color: Color(0xff151414)),
-                                        )
-                                      ],
-                                    )),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 35.0, vertical: 10),
-                                child: Align(
-                                    alignment: Alignment.topLeft,
-                                    child: Row(
-                                      children: [
-                                        Container(
-                                          width: 8,
-                                          height: 8,
-                                          decoration: BoxDecoration(
-                                              color: const Color(0xff151414),
-                                              borderRadius:
-                                              BorderRadius.circular(
-                                                  16)),
-                                        ),
-                                        const SizedBox(
-                                          width: 10,
-                                        ),
-                                         Text(
-                                          "lesPrononciation".tr,
-                                          style: TextStyle(
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.w400,
-                                              fontFamily: 'openSans',
-                                              color: Color(0xff151414)),
-                                        )
-                                      ],
-                                    )),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 35.0, vertical: 10),
-                                child: Align(
-                                    alignment: Alignment.topLeft,
-                                    child: Row(
-                                      children: [
-                                        Container(
-                                          width: 8,
-                                          height: 8,
-                                          decoration: BoxDecoration(
-                                              color: const Color(0xff151414),
-                                              borderRadius:
-                                              BorderRadius.circular(
-                                                  16)),
-                                        ),
-                                        const SizedBox(
-                                          width: 10,
-                                        ),
-                                         Text(
-                                          "lesRespect".tr,
-                                          style: TextStyle(
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.w400,
-                                              fontFamily: 'openSans',
-                                              color: Color(0xff151414)),
-                                        )
-                                      ],
-                                    )),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 30.0, vertical: 15),
-                                child: Align(
-                                    alignment: Alignment.topLeft,
-                                    child: Row(
-                                      children: [
-                                         Text(
-                                          "lesVotes".tr,
-                                          style: TextStyle(
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.w600,
-                                              fontFamily: 'openSans',
-                                              color: Color(0xff151414)),
-                                        ),
-                                        const SizedBox(
-                                          width: 20,
-                                        ),
-                                        Text(
-                                          "${languageController.nomCandidatEncours}  ${languageController.prenomCandidatEncours}",
-                                          style:  TextStyle(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w800,
-                                              fontFamily: 'openSans',
-                                              color: Color(0xff151414)
-                                          ),
-                                          maxLines: 1, // Set the maximum number of lines
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ],
-                                    )),
-                              ),
-                              SizedBox(height: 50,),
-                              Row(
-                                children: [
-                                  Padding(padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 10),
-                                    child: Container(
-                                      width: MediaQuery.of(context).size.width / 2, // Réduisez la largeur
-                                      height: 81,
-                                      decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius:
-                                          BorderRadius.circular(8),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color: Color(0x19000000),
-                                              blurRadius: 30,
-                                              offset: Offset(0, 10),
-                                              spreadRadius: 0,
-                                            )
-                                          ]
-                                      ),
-                                      child: Padding(
-                                        padding:
-                                        const EdgeInsets.symmetric(horizontal: 38.0),
-                                        child: Row(
-
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            GestureDetector(
-                                              onTap: () {
-                                                noteController.decrementNote();
-                                              },
-                                              child: Container(
-                                                width: 40,
-                                                height: 65,
-                                                decoration: BoxDecoration(
-                                                  color: Colors.white,
-                                                  borderRadius:
-                                                  BorderRadius
-                                                      .circular(11),
-                                                  border: Border.all(
-                                                      color:
-                                                      kEncoursColor),
-                                                ),
-                                                child: const Center(
-                                                  child: Text(
-                                                    '-',
-                                                    style: TextStyle(
-                                                        fontSize: 30,
-                                                        color:
-                                                        kEncoursColor,
-                                                        fontWeight:
-                                                        FontWeight
-                                                            .bold),
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                            SizedBox(width: 20,),
-                                            SizedBox(
-                                              width: 60,
-                                              height: 60,
-                                              child: Obx(() => Text(
-                                                '${noteController.note}',
-                                                style: const TextStyle(
-                                                    color:
-                                                    kEncoursColor,
-                                                    fontWeight:
-                                                    FontWeight
-                                                        .bold,
-                                                    fontSize: 50),
-                                              )),
-                                            ),
-                                            GestureDetector(
-                                              onTap: () {
-                                                noteController.incrementNote();
-                                              },
-                                              child: Container(
-                                                width: 40,
-                                                height: 65,
-                                                decoration: BoxDecoration(
-                                                  color: Colors.white,
-                                                  borderRadius:
-                                                  BorderRadius
-                                                      .circular(11),
-                                                  border: Border.all(
-                                                      color:
-                                                      kEncoursColor),
-                                                ),
-                                                child: const Center(
-                                                  child: Text(
-                                                    '+',
-                                                    style: TextStyle(
-                                                        fontSize: 30,
-                                                        color:
-                                                        kEncoursColor,
-                                                        fontWeight:
-                                                        FontWeight
-                                                            .bold),
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                            //SizedBox(width: 20,),
-                                            SizedBox(
-                                              child: Text('/',style: const TextStyle(
-                                                  color:
-                                                  kEncoursColor,
-                                                  fontWeight:
-                                                  FontWeight.w400,
-                                                  fontSize: 50)),
-                                            ),
-                                            SizedBox(width: 5,),
-                                            SizedBox(
-                                              child: Text('10',style: const TextStyle(
-                                                  color:
-                                                  kEncoursColor,
-                                                  fontWeight:
-                                                  FontWeight.bold,
-                                                  fontSize: 50)),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  GestureDetector(
-                                    onTap: () async {
+  Future<void> _submitAdaNote(int timestamp) async {
 
                                       double notes = double.parse(noteController.note.toString());
                                     languageController.envoyerDonneesNote(
@@ -1652,414 +2379,5 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
                                       });
                                       //Navigator.pop(context);
 
-                                    },
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                                      child: Container(
-                                        width: 90,
-                                        height: 81,
-                                        decoration: BoxDecoration(
-                                          color: kEncoursColor,
-                                          borderRadius:
-                                          BorderRadius.circular(10),
-
-                                        ),
-                                        child: Icon(
-                                          Icons.check,
-                                          color: Colors.white,
-                                          size: 50,
-                                        ),
-                                      ),
-                                    ),
-                                  )
-                                ],
-                              ),
-                              /*Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 15.0,vertical: 10),
-                                child: Row(
-                                  children: [
-                                    SizedBox(
-                                        child: Text('vos notes'.toUpperCase(),style: TextStyle(fontSize: 16,fontWeight: FontWeight.w400,fontFamily: "openSans"),)
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 15.0),
-                                    child: Row(
-                                      children: [
-                                        Text("MEMORISATION :",style: TextStyle(fontSize: 20,fontWeight: FontWeight.w600,fontFamily: 'openSans'),),
-                                        SizedBox(width: 10,),
-                                        Text('55 / 60',style: TextStyle(fontSize: 20,fontWeight: FontWeight.w800,fontFamily: 'openSans'))
-
-                                      ],
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 15.0),
-                                    child: Row(
-                                      children: [
-                                        Text("TAJWEED :",style: TextStyle(fontSize: 20,fontWeight: FontWeight.w600,fontFamily: 'openSans'),),
-                                        SizedBox(width: 10,),
-                                        Text('25 / 30',style: TextStyle(fontSize: 20,fontWeight: FontWeight.w800,fontFamily: 'openSans'))
-
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              )*/
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-                    : const SizedBox.shrink(),
-
-                /// check vote
-                isCheckVisible
-                    ? Container(
-                      width: 523,
-                      height: 301,
-                      decoration: BoxDecoration(
-                        color: Colors.green,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color(0x33000000),
-                            blurRadius: 40,
-                            offset: Offset(0, 4),
-                            spreadRadius: 0,
-                          )
-                        ],
-                      ),
-                     child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 10.0),
-                          child: Container(
-                            width: 68,
-                            height: 68,
-                            decoration: const BoxDecoration(
-                                image: DecorationImage(
-                                    image: AssetImage('assets/images/check.png')
-                                )
-                            ),
-                          ),
-                        ),
-                         Padding(
-                          padding: EdgeInsets.symmetric(vertical: 10),
-                          child: Text('succe'.tr,style: TextStyle(color: Colors.white,fontSize: 25,fontFamily: 'openSans',fontWeight: FontWeight.w500,)),
-                        ),
-                         Text('note'.tr,style: TextStyle(fontSize: 18,fontFamily: 'openSans',fontWeight: FontWeight.w300,color: Colors.white),),
-                        GestureDetector(
-                          onTap: (){
-                            setState(() {
-                              isCheckVisible =! isCheckVisible;
-                              memorisationPopup=false;
-                              voterCaandidatllerVisible=false;
-                             // tampon = true;
-                              isNot=true;
-                              languageController.statusAda.value=true;
-                            });
-
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 35.0),
-                            child: Container(
-                              width: 183,
-                              height: 46,
-                              decoration: BoxDecoration(
-                                  color: Colors.grey.withOpacity(0.4)
-                              ),
-                              child: GestureDetector(
-                                onTap: () async {
-                                  await languageController.fetchListCandidatsEnCours(1);
-
-                                  setState(() {
-                                    //tampon = true;
-                                    isCheckVisible =! isCheckVisible;
-                                    memorisationPopup=false;
-                                    voterCaandidatllerVisible=false;
-                                    // tampon = true;
-                                    isNot=true;
-                                    languageController.statusAda.value=true;
-                                  });
-                                },
-                                  child: Center(child: Text('OK',style: TextStyle(fontSize: 18,fontWeight: FontWeight.w700,fontFamily: 'openSans',color: Colors.white),),)
-                              ),
-                            ),
-                          ),
-                        )
-                      ],
-                    ),
-                )
-                    : const SizedBox.shrink(),
-
-                /// enttente question
-               /* (!languageController.lastCandidat.value  && !languageController.last.value )
-                    ?  Container(
-                 width: MediaQuery.of(context).size.width,
-                 height: MediaQuery.of(context).size.height-360,
-                 color: Colors.transparent,
-                 child: Stack(
-                   alignment: Alignment.center,
-                   children: [
-                     languageController.statusQuestion.value==true && languageController.statusNote.value==true
-                         ? Opacity(
-                       opacity: 0.90,
-                       child: Container(
-                         width: 523,
-                         height: 301,
-                         decoration: BoxDecoration(
-                           borderRadius: BorderRadius.circular(15),
-                           color: Colors.green,
-                           boxShadow: [
-                             BoxShadow(
-                               color: Color(0x33000000),
-                               blurRadius: 40,
-                               offset: Offset(0, 4),
-                               spreadRadius: 0,
-                             )
-                           ],
-                         ),
-                         child: Center(child: Text(
-                             "attente".tr,
-                             style: TextStyle(
-                                 fontSize: 19,
-                                 fontWeight: FontWeight.w400,
-                                 color: Color(0xff151414)
-                             )
-                         ),),
-                       ),
-                     )
-                         : SizedBox.shrink(),
-                   ],
-                 )
-               )
-                    : SizedBox.shrink(),*/
-
-                (!languageController.statusQuestion.value==false && languageController.statusQuestion.value==false && languageController.statusNote.value==true)
-                    ?  Container(
-                    width: MediaQuery.of(context).size.width,
-                    height: MediaQuery.of(context).size.height-360,
-                    color: Colors.transparent,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        !languageController.statusQuestion.value==false && languageController.statusNote.value==true
-                            ? Opacity(
-                          opacity: 0.90,
-                          child: Container(
-                            width: 497,
-                            height: 280,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(15),
-                              color: Colors.green,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Color(0x33000000),
-                                  blurRadius: 40,
-                                  offset: Offset(0, 4),
-                                  spreadRadius: 0,
-                                )
-                              ],
-                            ),
-                            child: Center(child: Text(
-                                "attente".tr,
-                                style: TextStyle(
-                                    fontSize: 19,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.white
-                                )
-                            ),),
-                          ),
-                        )
-                            : SizedBox.shrink(),
-                      ],
-                    )
-                )
-                    : SizedBox.shrink(),
-
-
-                /// last candidat
-                (!languageController.lastCandidat.value  && languageController.last.value && languageController.statusAda.value == true && languageController.lotStatus.value==true)
-                    ?  Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        (languageController.last.value )
-                            ? Opacity(
-                          opacity: 0.98,
-                          child: Container(
-                            width: 497,
-                            height: 280,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(15),
-                              color: Colors.green,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Color(0x33000000),
-                                  blurRadius: 40,
-                                  offset: Offset(0, 4),
-                                  spreadRadius: 0,
-                                )
-                              ],
-                            ),
-                            child: Center(child: Text(
-                                "candidat".tr,
-                                style: TextStyle(
-                                    fontSize: 19,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.white
-                                )
-                            ),),
-                          ),
-                        )
-                            : SizedBox.shrink(),
-                      ],
-                    )
-                    : SizedBox.shrink(),
-              ///resultat
-                (languageController.lastCandidat.value  && languageController.last.value && languageController.statusAda.value == true && languageController.lotStatus.value==true)
-                    ? Opacity(
-                  opacity: 0.90,
-                  child: Container(
-                    width: 497,
-                    height: 280,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(15),
-                      color: Colors.green,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color(0x33000000),
-                          blurRadius: 40,
-                          offset: Offset(0, 4),
-                          spreadRadius: 0,
-                        )
-                      ],
-                    ),
-                    child: Center(child: Text(
-                        "result".tr,
-                        style: TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w400,
-                            color: Colors.white
-                        )
-                    ),),
-                  ),
-                )
-                    : SizedBox.shrink(),
-
-                _isLoading
-                    ? Opacity(
-                  opacity: 0.90,
-                  child: Container(
-                    width: 497,
-                    height: 280,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(15),
-                      color: Colors.green,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color(0x33000000),
-                          blurRadius: 40,
-                          offset: Offset(0, 4),
-                          spreadRadius: 0,
-                        )
-                      ],
-                    ),
-                    child: Center(child: Text(
-                        "result".tr,
-                        style: TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w400,
-                            color: Colors.white
-                        )
-                    ),),
-                  ),
-                )
-                    : SizedBox.shrink(),
-
-                executedQuestionSuivant
-                    ? Opacity(
-                  opacity: 0.90,
-                  child: Container(
-                    width: 497,
-                    height: 280,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(15),
-                      color: Colors.green,
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x33000000),
-                          blurRadius: 40,
-                          offset: Offset(0, 4),
-                          spreadRadius: 0,
-                        )
-                      ],
-                    ),
-                    child: Center(child: Text(
-                        "attente".tr,
-                        style: const TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w400,
-                            color: Colors.white
-                        )
-                    ),),
-                  ),
-                )
-                    : SizedBox.shrink(),
-
-                /// entente lot
-                statusLotEnAttente
-                    ? Container(
-                      width: MediaQuery.of(context).size.width,
-                      height: MediaQuery.of(context).size.height,
-                      color: Colors.transparent,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Opacity(
-                          opacity: 0.90,
-                          child: Container(
-                          width: 497,
-                          height: 280,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(15),
-                            color: Colors.green,
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x33000000),
-                                blurRadius: 40,
-                                offset: Offset(0, 4),
-                                spreadRadius: 0,
-                              )
-                            ],
-                          ),
-                          child: Center(child: Text(
-                              "ententLot".tr,
-                              style: const TextStyle(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w400,
-                                  color: Colors.white
-                              )
-                          ),),
-                  ),
-                ),
-                        ],
-                      ),
-                    )
-                    : SizedBox.shrink()
-
-
-              ],
-            ),
-          )
-        ],
-      ),
-    );
   }
 }

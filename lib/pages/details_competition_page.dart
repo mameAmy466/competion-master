@@ -34,7 +34,7 @@ class _DetailsCompetitionPageState extends State<DetailsCompetitionPage> {
     apiService.getIsPresidenJury();
     getPresident();
     //getStatusConcour();
-    /*SystemChrome.setPreferredOrientations([
+    /*Responsive.setOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);*/
@@ -54,7 +54,7 @@ class _DetailsCompetitionPageState extends State<DetailsCompetitionPage> {
   void dispose() {
     super.dispose();
 
-    SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeRight]);
+    Responsive.setOrientations([DeviceOrientation.landscapeRight]);
   }
 
 
@@ -225,7 +225,7 @@ class _DetailsCompetitionPageState extends State<DetailsCompetitionPage> {
                           width: 6,
                         ),
                         Container(
-                          width: 80,
+                          width: 90,
                           height: 40,
                           child: Text(languageController.concoursList[0].startAt??'', style: TextStyle(color: kAppBarColor)),
                           alignment: Alignment.center,
@@ -339,10 +339,7 @@ class _DetailsCompetitionPageState extends State<DetailsCompetitionPage> {
               ),
             ),
           SliverToBoxAdapter(
-            child: SizedBox(
-                height: MediaQuery.of(context).size.width,
-                child: candidatList()
-            ),
+            child: candidatList(),
           ),
             /*SliverGrid(
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -382,18 +379,25 @@ class _DetailsCompetitionPageState extends State<DetailsCompetitionPage> {
   Widget candidatList(){
     return Obx(() {
       if (languageController.candidatList.isEmpty) {
-        return Center(
-          child: CircularProgressIndicator(), // Afficher un indicateur de chargement tant que la liste est vide.
+        return const Padding(
+          padding: EdgeInsets.symmetric(vertical: 80),
+          child: Center(
+            child: CircularProgressIndicator(), // Afficher un indicateur de chargement tant que la liste est vide.
+          ),
         );
       } else {
+        final bool isPhone = Responsive.isPhone(context);
         return GridView.builder(
+          // La grille prend la hauteur de son contenu : tous les candidats
+          // sont visibles et défilent avec la page.
+          shrinkWrap: true,
           physics: NeverScrollableScrollPhysics(),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              mainAxisExtent: 200,
+              mainAxisExtent: isPhone ? 150 : 200,
               mainAxisSpacing: 4,
               crossAxisSpacing: 14,
               childAspectRatio: 14 / 10,
-              crossAxisCount: 2
+              crossAxisCount: isPhone ? 1 : 2
           ),
           itemCount: languageController.candidatList.length,
           itemBuilder: (context, index) {
@@ -476,7 +480,8 @@ class _DetailsCompetitionPageState extends State<DetailsCompetitionPage> {
                           children: [
                             Row(
                               children: [
-                                Text(
+                                Flexible(
+                                  child: Text(
                                  ' ${candidat.firstname}  ${candidat.lastname} - '  ?? '',
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w500,
@@ -487,6 +492,7 @@ class _DetailsCompetitionPageState extends State<DetailsCompetitionPage> {
                                   textAlign: TextAlign.justify,
                                   overflow: TextOverflow.ellipsis,
                                   maxLines: 1,
+                                ),
                                 ),
                                 Text(
                                  '${candidat.pays}'  ?? '',
@@ -545,7 +551,7 @@ class _DetailsCompetitionPageState extends State<DetailsCompetitionPage> {
                 ),
               )
                   : Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 25),
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: isPhone ? 15 : 25),
                 child: Container(
                   width: MediaQuery.of(context).size.width * 0.8, // Augmentez la largeur selon vos besoins
                   height: 80,
@@ -565,12 +571,12 @@ class _DetailsCompetitionPageState extends State<DetailsCompetitionPage> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8.0),
                         child: SizedBox(
-                          width: 108,
+                          width: isPhone ? 72 : 108,
                           child: CircleAvatar(
-                            radius: 50, // Ajustez le rayon en fonction de vos besoins
+                            radius: isPhone ? 36 : 50, // Ajustez le rayon en fonction de vos besoins
                             backgroundColor: Colors.transparent, // Fond transparent pour que l'image soit visible
                             child: ClipOval(
-                              child: UtilitiesClass.buildCachedNetworkImage(candidat.image ?? '', 100, 100),
+                              child: UtilitiesClass.buildCachedNetworkImage(candidat.image ?? '', isPhone ? 72 : 100, isPhone ? 72 : 100),
                             ),
                           ),
                         ),
@@ -583,11 +589,16 @@ class _DetailsCompetitionPageState extends State<DetailsCompetitionPage> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
+                              Flex(
+                                // Téléphone : nom puis pays l'un sous l'autre.
+                                direction: isPhone ? Axis.vertical : Axis.horizontal,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Expanded(
+                                  Flexible(
+                                    fit: isPhone ? FlexFit.loose : FlexFit.tight,
                                     child: Text(
-                                      ' ${candidat.firstname}  ${candidat.lastname} - '  ?? '',
+                                      isPhone ? '${candidat.firstname} ${candidat.lastname}' : ' ${candidat.firstname}  ${candidat.lastname} - ',
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w500,
                                         fontSize: 18,
@@ -599,7 +610,8 @@ class _DetailsCompetitionPageState extends State<DetailsCompetitionPage> {
                                       maxLines: 1,
                                     ),
                                   ),
-                                  Expanded(
+                                  Flexible(
+                                    fit: isPhone ? FlexFit.loose : FlexFit.tight,
                                     child: Text(
                                       '${candidat.pays}'  ?? '',
                                       style: const TextStyle(
@@ -610,7 +622,7 @@ class _DetailsCompetitionPageState extends State<DetailsCompetitionPage> {
                                       ),
                                       textAlign: TextAlign.justify,
                                       overflow: TextOverflow.ellipsis,
-                                      maxLines: 2,
+                                      maxLines: isPhone ? 1 : 2,
                                     ),
                                   ),
                                 ],
@@ -641,18 +653,22 @@ class _DetailsCompetitionPageState extends State<DetailsCompetitionPage> {
                       /*const SizedBox(width: 20),*/
 
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 15.0,),
+                        padding: EdgeInsets.symmetric(horizontal: isPhone ? 8.0 : 15.0,),
                         child: Container(
-                          width: 60,
+                          width: isPhone ? 70 : 60,
                           height: 30,
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
                           decoration: BoxDecoration(
                             color: color,
                             borderRadius: BorderRadius.circular(5),
                           ),
                           child: Center(
-                            child: Text(
-                              '$titre',
-                              style: TextStyle(color: Colors.white, fontSize: 12),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                '$titre',
+                                style: TextStyle(color: Colors.white, fontSize: 12),
+                              ),
                             ),
                           ),
                         ),
