@@ -11,29 +11,6 @@ subprojects {
     project.layout.buildDirectory.value(newBuildDir.dir(project.name))
 }
 
-// Certains anciens plugins ne
-// déclarent pas de `namespace`, ce qui est obligatoire depuis AGP 8.
-// On le déduit du `package` de leur AndroidManifest.xml.
-subprojects { sub ->
-    def fixNamespace = {
-        def android = sub.extensions.findByName("android")
-        if (android != null && android.hasProperty("namespace") && android.namespace == null) {
-            def manifest = sub.file("src/main/AndroidManifest.xml")
-            if (manifest.exists()) {
-                def pkg = new XmlSlurper().parse(manifest).@package.text()
-                if (pkg) {
-                    android.namespace = pkg
-                }
-            }
-        }
-    }
-    if (sub.state.executed) {
-        fixNamespace()
-    } else {
-        sub.afterEvaluate { fixNamespace() }
-    }
-}
-
 subprojects {
     project.evaluationDependsOn(':app')
 }
