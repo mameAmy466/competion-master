@@ -1,16 +1,3 @@
-buildscript {
-    ext.kotlin_version = '1.7.10'
-    repositories {
-        google()
-        mavenCentral()
-    }
-
-    dependencies {
-        classpath 'com.android.tools.build:gradle:7.2.0'
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-    }
-}
-
 allprojects {
     repositories {
         google()
@@ -22,6 +9,30 @@ rootProject.buildDir = '../build'
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
+
+// Certains anciens plugins (connectivity_plus 2.x, ...) ne
+// déclarent pas de `namespace`, ce qui est obligatoire depuis AGP 8.
+// On le déduit du `package` de leur AndroidManifest.xml.
+subprojects { sub ->
+    def fixNamespace = {
+        def android = sub.extensions.findByName("android")
+        if (android != null && android.hasProperty("namespace") && android.namespace == null) {
+            def manifest = sub.file("src/main/AndroidManifest.xml")
+            if (manifest.exists()) {
+                def pkg = new XmlSlurper().parse(manifest).@package.text()
+                if (pkg) {
+                    android.namespace = pkg
+                }
+            }
+        }
+    }
+    if (sub.state.executed) {
+        fixNamespace()
+    } else {
+        sub.afterEvaluate { fixNamespace() }
+    }
+}
+
 subprojects {
     project.evaluationDependsOn(':app')
 }

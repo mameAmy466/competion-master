@@ -7,7 +7,7 @@ import 'package:competition_prix/widgets/export_widgets.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screen_wake/flutter_screen_wake.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -98,7 +98,7 @@ class _HomePageState extends State<HomePage> {
 
 
     log('------>competition ${languageController.numeroCandidatEncours.string}');
-    FlutterScreenWake.keepOn(true);
+    WakelockPlus.enable();
 
     return Scaffold(
       key: scaffold,
