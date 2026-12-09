@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
-import 'package:flutter_screen_wake/flutter_screen_wake.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
@@ -309,7 +309,7 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
 
   @override
   Widget build(BuildContext context) {
-    FlutterScreenWake.keepOn(true);
+    WakelockPlus.enable();
     //log("---------- ${languageController.questionsListEncours[currentPage].numeroPage}");
     if(languageController.questionStatus.value==false){
       setState(() {

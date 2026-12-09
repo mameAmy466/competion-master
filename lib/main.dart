@@ -7,7 +7,7 @@ import 'package:competition_prix/pages/translation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_screen_wake/flutter_screen_wake.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_instance/src/bindings_interface.dart';
@@ -23,7 +23,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SharedPreferences.getInstance();
   HttpOverrides.global = MyHttpOverrides();
-  FlutterScreenWake.keepOn(true);
+  WakelockPlus.enable();
   /*SystemChrome.setPreferredOrientations([
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,

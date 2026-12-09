@@ -49,7 +49,7 @@ dependencies:
   confetti: ^0.7.0
   icons_launcher: any
   connectivity_plus: ^2.1.0
-  flutter_screen_wake: ^1.0.2
+  wakelock_plus: ^1.2.8
 
 icons_launcher:
   image_path: "assets/images/luncher.png"
