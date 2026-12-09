@@ -1053,7 +1053,8 @@ class LanguageController extends GetxController {
       myTranslations.translations = translations!;
     } else {
       selectedLanguage = 'ar';
-      translations = MyAppTranslations().translations['ar'] as Map<String, Map<String, String>>;
+      // Première ouverture : aucune langue enregistrée, on part sur l'arabe.
+      translations = {'ar': MyAppTranslations().translations['ar'] ?? {}};
 
       MyAppTranslations myTranslations = MyAppTranslations();
       myTranslations.translations = translations!;
