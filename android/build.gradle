@@ -10,7 +10,7 @@ subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
 
-// Certains anciens plugins (better_player, connectivity_plus 2.x, ...) ne
+// Certains anciens plugins (connectivity_plus 2.x, ...) ne
 // déclarent pas de `namespace`, ce qui est obligatoire depuis AGP 8.
 // On le déduit du `package` de leur AndroidManifest.xml.
 subprojects { sub ->
