@@ -79,6 +79,8 @@ class _CommencerCompetitionCandidatState extends State<CommencerCompetitionCandi
 
   @override
   void dispose() {
+    // Arrête l'interrogation du serveur toutes les 5 s quand on quitte l'écran.
+    timer?.cancel();
     super.dispose();
 
     Responsive.setOrientations([DeviceOrientation.landscapeRight]);

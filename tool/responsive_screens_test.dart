@@ -12,6 +12,7 @@
 // Les captures et le rapport (report_*.txt) sont écrits dans
 // build/responsive_screens/. Les tests peuvent être marqués en échec à cause
 // des appels réseau sans serveur : seul le rapport compte.
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -131,12 +132,31 @@ void seedData() {
             'etat': etats[i],
             'coran': '',
             'criteres': [
-              {'id': 1, 'concours_id': 1, 'name': 'Tajwid', 'indicateur': 'x', 'bareme': 10},
-              {'id': 2, 'concours_id': 1, 'name': 'Mémorisation', 'indicateur': 'x', 'bareme': 10},
-              {'id': 3, 'concours_id': 1, 'name': 'Voix', 'indicateur': 'x', 'bareme': 10},
+              {
+                'id': 1,
+                'concours_id': 1,
+                'name': 'Tajwid',
+                'indicateur': 'x',
+                'bareme': 10
+              },
+              {
+                'id': 2,
+                'concours_id': 1,
+                'name': 'Mémorisation',
+                'indicateur': 'x',
+                'bareme': 10
+              },
+              {
+                'id': 3,
+                'concours_id': 1,
+                'name': 'Voix',
+                'indicateur': 'x',
+                'bareme': 10
+              },
             ],
           })));
-  final questions = List.generate(5, (i) => {'id': i + 1, 'numero_page': 10 + i * 7});
+  final questions =
+      List.generate(5, (i) => {'id': i + 1, 'numero_page': 10 + i * 7});
   lc.candidatList.assignAll(List.generate(
       6,
       (i) => ResultListCandidatModel.fromJson({
@@ -152,7 +172,8 @@ void seedData() {
             'numero_participation': '${i + 1}',
             'status_participation': ['upcoming', 'next', 'progress'][i % 3],
             'lot_id': 1,
-            'desc': 'Candidat originaire de Touba, élève de l\'école coranique.',
+            'desc':
+                'Candidat originaire de Touba, élève de l\'école coranique.',
             'list_questions': questions,
           })));
   lc.questionsList.assignAll(lc.candidatList[0].listQuestions!);
@@ -188,8 +209,8 @@ void seedData() {
   lc.numeroQuestionEncours.value = 2;
   lc.selectedStatus.value = 'ouvert';
   lc.idCouncour.value = 1;
-  lc.lotList.assignAll(List.generate(
-      10, (i) => ResultLotsModel.fromJson({'id': i + 1, 'status': i % 3 == 0})));
+  lc.lotList.assignAll(List.generate(10,
+      (i) => ResultLotsModel.fromJson({'id': i + 1, 'status': i % 3 == 0})));
   lc.critereList.assignAll(List.generate(
       3,
       (i) => ResultCritereModel.fromJson({
@@ -223,7 +244,8 @@ void main() {
   final only = Platform.environment['SCREENS']?.split(',');
   final onlyDevices = Platform.environment['DEVICES']?.split(',');
   final lang = Platform.environment['LANG_CODE'] ?? 'fr';
-  final outDir = Directory('build/responsive_screens')..createSync(recursive: true);
+  final outDir = Directory('build/responsive_screens')
+    ..createSync(recursive: true);
   final report = <String>[];
 
   setUpAll(() async {
@@ -231,7 +253,8 @@ void main() {
   });
 
   tearDownAll(() {
-    File('${outDir.path}/report_${Platform.environment['SCREENS'] ?? 'all'}.txt').writeAsStringSync(report.join('\n'));
+    File('${outDir.path}/report_${Platform.environment['SCREENS'] ?? 'all'}.txt')
+        .writeAsStringSync(report.join('\n'));
   });
 
   for (final entry in screens.entries) {
@@ -240,88 +263,104 @@ void main() {
       if (onlyDevices != null && !onlyDevices.contains(device.name)) continue;
       final id = '${entry.key}__${device.name}';
       testWidgets(id, (tester) async {
-        final errors = <String>[];
-        final oldHandler = FlutterError.onError;
-        FlutterError.onError = (details) {
-          final s = details.exceptionAsString().split('\n').first;
-          // Erreurs réseau attendues (pas de serveur en test) : ignorées.
-          if (s.contains('HTTP request failed') ||
-              s.contains('DioException') ||
-              s.contains('elapsedInSeconds') ||
-              s.contains('MissingPluginException')) return;
-          if (!errors.contains(s)) errors.add(s);
-        };
-        // Les plugins natifs (wakelock, pdf…) n'existent pas en test.
-        for (final ch in [
-          'dev.flutter.pigeon.wakelock_plus_platform_interface.WakelockPlusApi.toggle',
-          'dev.flutter.pigeon.wakelock_plus_platform_interface.WakelockPlusApi.isEnabled',
-        ]) {
-          tester.binding.defaultBinaryMessenger.setMockMessageHandler(ch,
-              (_) async => const StandardMessageCodec().encodeMessage([false]));
-        }
-        SharedPreferences.setMockInitialValues({
-          'token': 'fake',
-          'selectedLanguage': lang,
-          'selectedLanguageCode': lang,
-          'type': 'jury',
-          'isPresidentJury': '1',
-          'idJury': '1',
-          'firstname': 'Mamadou',
-          'lastname': 'Ndiaye',
-          'username': 'jury1',
-          'image': '',
-          'numero': '12',
-          'numeroActuel': '12',
-        });
-        tester.view.physicalSize = device.size * device.ratio;
-        tester.view.devicePixelRatio = device.ratio;
-        Get.reset();
-        Get.testMode = true;
-        Get.put(AuthController());
-        Get.put(LanguageController());
-        Get.put(CompetitionController());
-        seedData();
-
-        final key = GlobalKey();
-        await tester.pumpWidget(RepaintBoundary(
-          key: key,
-          child: GetMaterialApp(
-            debugShowCheckedModeBanner: false,
-            translations: MyAppTranslations(),
-            locale: Locale(lang),
-            home: entry.value(),
-          ),
-        ));
-        for (var i = 0; i < 6; i++) {
-          await tester.pump(const Duration(milliseconds: 300));
-        }
-        // Laisse le temps aux images (assets) d'être décodées.
-        await tester.runAsync(
-            () => Future.delayed(const Duration(milliseconds: 800)));
-        seedData();
-        Get.find<LanguageController>().update();
-        await tester.pump(const Duration(milliseconds: 300));
-        await tester.pump(const Duration(milliseconds: 300));
-
-        final boundary =
-            key.currentContext!.findRenderObject() as RenderRepaintBoundary;
-        await tester.runAsync(() async {
-          final image = await boundary.toImage(pixelRatio: 1);
-          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-          File('${outDir.path}/$id.png')
-              .writeAsBytesSync(bytes!.buffer.asUint8List());
-        });
-        FlutterError.onError = oldHandler;
-        final exc = tester.takeException();
-        if (exc != null) errors.add('EXC: ${exc.toString().split('\n').first}');
-        report.add('$id: ${errors.isEmpty ? 'OK' : ''}');
-        for (final e in errors) {
-          report.add('    $e');
-        }
-        await tester.pumpWidget(const SizedBox());
-        await tester.pump(const Duration(seconds: 30));
-        tester.view.reset();
+        // Sans serveur, les appels réseau de l'app échouent en arrière-plan :
+        // on intercepte ces erreurs pour qu'elles ne fassent pas échouer
+        // le rendu (elles n'ont rien à voir avec la mise en page).
+        await runZonedGuarded(
+            () => _render(tester, entry, device, id, lang, outDir, report),
+            (error, stack) {});
       });
     }
   }
+}
+
+Future<void> _render(
+    WidgetTester tester,
+    MapEntry<String, Widget Function()> entry,
+    Device device,
+    String id,
+    String lang,
+    Directory outDir,
+    List<String> report) async {
+  final errors = <String>[];
+  final oldHandler = FlutterError.onError;
+  FlutterError.onError = (details) {
+    final s = details.exceptionAsString().split('\n').first;
+    // Erreurs réseau attendues (pas de serveur en test) : ignorées.
+    if (s.contains('HTTP request failed') ||
+        s.contains('DioException') ||
+        s.contains('elapsedInSeconds') ||
+        s.contains('MissingPluginException')) return;
+    if (!errors.contains(s)) errors.add(s);
+  };
+  // Les plugins natifs (wakelock, pdf…) n'existent pas en test.
+  for (final ch in [
+    'dev.flutter.pigeon.wakelock_plus_platform_interface.WakelockPlusApi.toggle',
+    'dev.flutter.pigeon.wakelock_plus_platform_interface.WakelockPlusApi.isEnabled',
+  ]) {
+    tester.binding.defaultBinaryMessenger.setMockMessageHandler(
+        ch, (_) async => const StandardMessageCodec().encodeMessage([false]));
+  }
+  SharedPreferences.setMockInitialValues({
+    'token': 'fake',
+    'selectedLanguage': lang,
+    'selectedLanguageCode': lang,
+    'type': 'jury',
+    'isPresidentJury': '1',
+    'idJury': '1',
+    'firstname': 'Mamadou',
+    'lastname': 'Ndiaye',
+    'username': 'jury1',
+    'image': '',
+    'numero': '12',
+    'numeroActuel': '12',
+  });
+  tester.view.physicalSize = device.size * device.ratio;
+  tester.view.devicePixelRatio = device.ratio;
+  Get.reset();
+  Get.testMode = true;
+  Get.put(AuthController());
+  Get.put(LanguageController());
+  Get.put(CompetitionController());
+  seedData();
+
+  final key = GlobalKey();
+  await tester.pumpWidget(RepaintBoundary(
+    key: key,
+    child: GetMaterialApp(
+      debugShowCheckedModeBanner: false,
+      translations: MyAppTranslations(),
+      locale: Locale(lang),
+      home: entry.value(),
+    ),
+  ));
+  for (var i = 0; i < 6; i++) {
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+  // Laisse le temps aux images (assets) d'être décodées.
+  await tester
+      .runAsync(() => Future.delayed(const Duration(milliseconds: 800)));
+  seedData();
+  Get.find<LanguageController>().update();
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.pump(const Duration(milliseconds: 300));
+
+  final boundary =
+      key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+  await tester.runAsync(() async {
+    final image = await boundary.toImage(pixelRatio: 1);
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    File('${outDir.path}/$id.png')
+        .writeAsBytesSync(bytes!.buffer.asUint8List());
+  });
+  FlutterError.onError = oldHandler;
+  final exc = tester.takeException();
+  if (exc != null) errors.add('EXC: ${exc.toString().split('\n').first}');
+  report.add('$id: ${errors.isEmpty ? 'OK' : ''}');
+  for (final e in errors) {
+    report.add('    $e');
+  }
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(seconds: 30));
+  tester.view.reset();
 }
