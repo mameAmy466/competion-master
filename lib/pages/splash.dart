@@ -34,6 +34,7 @@ class _SplashScreenState extends State<SplashScreen> {
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
+                    scrollable: true,
           title: Text('Pas de connexion Internet'),
           content: Text('Veuillez vous connecter à Internet pour utiliser cette application.'),
           actions: [

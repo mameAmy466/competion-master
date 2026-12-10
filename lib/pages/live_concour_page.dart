@@ -274,6 +274,7 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
       // Assurez-vous d'avoir une référence à votre contexte
       builder: (BuildContext context) {
         return AlertDialog(
+          scrollable: true,
           content: Text("attente".tr),
         );
       },
@@ -2207,13 +2208,23 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
                                           showDialog(
                                             context: context,
                                             builder: (BuildContext context) {
-                                              return AlertDialog(
+                                              final media = MediaQuery.of(context);
+                                              return Dialog(
                                                 backgroundColor: Colors.transparent,
-                                                content: Opacity(
+                                                elevation: 0,
+                                                insetPadding: EdgeInsets.symmetric(
+                                                    horizontal: isPhone ? 16 : 40, vertical: 24),
+                                                child: ConstrainedBox(
+                                                  // Largeur max d'origine (497) ; hauteur limitée à l'écran :
+                                                  // un texte long défile au lieu de déborder.
+                                                  constraints: BoxConstraints(
+                                                    maxWidth: 497,
+                                                    maxHeight: media.size.height - media.padding.vertical - 48,
+                                                  ),
+                                                  child: Opacity(
                                                   opacity: 0.90,
                                                   child: Container(
-                                                    width: 497,
-                                                    height: isPhone ? null : 290,
+                                                    clipBehavior: Clip.antiAlias,
                                                     decoration: BoxDecoration(
                                                       borderRadius: BorderRadius.circular(15),
                                                       color: Colors.white,
@@ -2228,25 +2239,18 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
 
                                                     ),
                                                     child: Column(
-                                                      mainAxisSize: isPhone ? MainAxisSize.min : MainAxisSize.max,
+                                                      mainAxisSize: MainAxisSize.min,
+                                                      crossAxisAlignment: CrossAxisAlignment.stretch,
                                                       children: [
                                                         Container(
-                                                          width: 497,
-                                                          height: 44,
-                                                          decoration: const BoxDecoration(
-                                                            borderRadius: BorderRadius.only(topLeft: Radius.circular(15),topRight: Radius.circular(15) ),
-                                                            color: kEncoursColor,
-
-                                                          ),
-                                                          child:  Padding(
-                                                            padding: EdgeInsets.symmetric(horizontal: 15.0,vertical: 8),
-                                                            child: Text('${item['taj']}'.toUpperCase(),style: TextStyle(fontSize: 20,color: Colors.white,fontFamily: 'openSans',fontWeight: FontWeight.w600),),
-                                                          ),
+                                                          constraints: const BoxConstraints(minHeight: 44),
+                                                          color: kEncoursColor,
+                                                          padding: EdgeInsets.symmetric(horizontal: 15.0,vertical: 8),
+                                                          child: Text('${item['taj']}'.toUpperCase(),style: TextStyle(fontSize: isPhone ? 18 : 20,color: Colors.white,fontFamily: 'openSans',fontWeight: FontWeight.w600),),
                                                         ),
-                                                        Padding(
-                                                          padding: const EdgeInsets.symmetric(horizontal: 20.0,vertical: 10),
-                                                          child: Container(
-                                                            margin: EdgeInsets.all(isPhone ? 4 : 15),
+                                                        Flexible(
+                                                          child: SingleChildScrollView(
+                                                            padding: EdgeInsets.symmetric(horizontal: isPhone ? 16.0 : 35.0, vertical: isPhone ? 14 : 25),
                                                             child: Text('${item['message']}',
                                                               style: TextStyle(fontSize: isPhone ? 17 : 20,fontWeight: FontWeight.w400,),
                                                             ),
@@ -2254,7 +2258,7 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
                                                         ),
 
                                                         Padding(
-                                                          padding: EdgeInsets.symmetric(vertical: isPhone ? 20.0 : 40.0, horizontal: isPhone ? 8.0 : 0),
+                                                          padding: EdgeInsets.fromLTRB(isPhone ? 12 : 20, isPhone ? 6 : 10, isPhone ? 12 : 20, isPhone ? 16 : 30),
                                                           child: Row(
                                                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                                                             children: [
@@ -2265,14 +2269,15 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
                                                                 child: Container(
                                                                   width: 144,
                                                                   height: 40,
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 6),
                                                                   decoration: BoxDecoration(
                                                                       color: Colors.grey,
                                                                       borderRadius: BorderRadius.circular(5)
                                                                   ),
-                                                                  child: Center(child: Text('lesAnnulation'.tr,style: TextStyle(color: Colors.white,fontWeight: FontWeight.w400,fontSize: 16),)),
+                                                                  child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text('lesAnnulation'.tr,style: TextStyle(color: Colors.white,fontWeight: FontWeight.w400,fontSize: 16),))),
                                                                 ),
                                                               )),
-                                                              if (isPhone) const SizedBox(width: 12),
+                                                              const SizedBox(width: 12),
                                                               Flexible(child: Container(
                                                                 width: 144,
                                                                 height: 40,
@@ -2298,7 +2303,10 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
                                                                       );
                                                                       Navigator.pop(context);
                                                                     },
-                                                                    child: Center(child: Text('lesConf'.tr,style: TextStyle(color: Colors.white,fontWeight: FontWeight.w400,fontSize: 16),))),
+                                                                    child: Padding(
+                                                                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                                                                      child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text('lesConf'.tr,style: TextStyle(color: Colors.white,fontWeight: FontWeight.w400,fontSize: 16),))),
+                                                                    )),
                                                               )),
                                                             ],
                                                           ),
@@ -2306,6 +2314,7 @@ class _LiveConcourPageState extends State<LiveConcourPage> {
                                                       ],
                                                     ),
                                                   ),
+                                                ),
                                                 ),
                                               );
                                             },

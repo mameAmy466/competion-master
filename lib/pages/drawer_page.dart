@@ -141,7 +141,8 @@ class _DrawerPageState extends State<DrawerPage> {
                                           ),
                                         ),
                                       ),
-                                      DropdownButton<CodeLanguageModel>(
+                                      Flexible(child: DropdownButton<CodeLanguageModel>(
+                                        isExpanded: true,
                                         value: controller.languageModel.contains(selectedLanguageModel) ? selectedLanguageModel : null,
                                         onChanged: (CodeLanguageModel? value) {
                                           // Mettez à jour la langue sélectionnée
@@ -161,10 +162,10 @@ class _DrawerPageState extends State<DrawerPage> {
                                         items: controller.languageModel
                                             .map((language) => DropdownMenuItem<CodeLanguageModel>(
                                           value: language,
-                                          child: Text(language.name!.toUpperCase()), // Affiche le nom de la langue
+                                          child: Text(language.name!.toUpperCase(), overflow: TextOverflow.ellipsis), // Affiche le nom de la langue
                                         ))
                                             .toList(),
-                                      ),
+                                      )),
                                     ],
                                   ),
                                 );
@@ -192,6 +193,7 @@ class _DrawerPageState extends State<DrawerPage> {
                 context: context,
                 builder: (BuildContext context) {
                   return AlertDialog(
+                    scrollable: true,
                     title: Text('lesConfirmation'.tr),
                     content: Text('lesMessages'.tr),
                     actions: <Widget>[

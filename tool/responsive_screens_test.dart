@@ -8,6 +8,9 @@
 //   SCREENS=home,live        écrans à rendre (par défaut : tous)
 //   DEVICES=phone_portrait   tailles à rendre (par défaut : toutes)
 //   LANG_CODE=ar             langue (par défaut : fr)
+//   LIVE_STATE=question      écran live avec une question en cours
+//   TAP_PENALTY=1            ouvre la fenêtre de pénalité (écran live)
+//   LONG_TEXT=1              textes de pénalité très longs
 //
 // Les captures et le rapport (report_*.txt) sont écrits dans
 // build/responsive_screens/. Les tests peuvent être marqués en échec à cause
@@ -208,6 +211,11 @@ void seedData() {
   lc.statusPartiEncours.value = 'progress';
   lc.numeroQuestionEncours.value = 2;
   lc.selectedStatus.value = 'ouvert';
+  // LIVE_STATE=question : une question est en cours (les pénalités sont actives).
+  if (Platform.environment['LIVE_STATE'] == 'question') {
+    lc.questionStatus.value = true;
+    lc.lotStatus.value = false;
+  }
   lc.idCouncour.value = 1;
   lc.lotList.assignAll(List.generate(10,
       (i) => ResultLotsModel.fromJson({'id': i + 1, 'status': i % 3 == 0})));
@@ -329,7 +337,7 @@ Future<void> _render(
     key: key,
     child: GetMaterialApp(
       debugShowCheckedModeBanner: false,
-      translations: MyAppTranslations(),
+      translations: _TestTranslations(lang),
       locale: Locale(lang),
       home: entry.value(),
     ),
@@ -344,6 +352,16 @@ Future<void> _render(
   Get.find<LanguageController>().update();
   await tester.pump(const Duration(milliseconds: 300));
   await tester.pump(const Duration(milliseconds: 300));
+
+  // TAP_PENALTY=1 : ouvre la fenêtre de confirmation d'une pénalité (écran live).
+  if (Platform.environment['TAP_PENALTY'] == '1') {
+    final f = find.text('-0,5 point');
+    if (f.evaluate().isNotEmpty) {
+      await tester.tap(f.first, warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+  }
 
   final boundary =
       key.currentContext!.findRenderObject() as RenderRepaintBoundary;
@@ -363,4 +381,35 @@ Future<void> _render(
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(seconds: 30));
   tester.view.reset();
+}
+
+/// Traductions de l'app ; avec LONG_TEXT=1, les textes de pénalité sont
+/// remplacés par des textes très longs pour tester les fenêtres (popups).
+class _TestTranslations extends MyAppTranslations {
+  _TestTranslations(this.lang);
+  final String lang;
+
+  @override
+  Map<String, Map<String, String>> get keys {
+    final base = super.keys;
+    if (Platform.environment['LONG_TEXT'] != '1') return base;
+    final long = List.filled(12,
+            'Si un candidat bute sur les règles de Tajwîd, il perd des points.')
+        .join(' ');
+    return {
+      ...base,
+      lang: {
+        ...?base[lang],
+        for (final k in [
+          'message1',
+          'message2',
+          'message3',
+          'message4',
+          'message5'
+        ])
+          k: long,
+        'taj': 'Règles de tajwid et de prononciation des lettres',
+      },
+    };
+  }
 }
