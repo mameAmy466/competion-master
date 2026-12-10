@@ -3,6 +3,9 @@ import "package:get/get_navigation/src/root/internacionalization.dart";
 class MyAppTranslations extends Translations {
   Map<String, Map<String, String>> translations = {
     "fr": {
+      "noteHorsLigne": "Pas de connexion : la note est enregistrée et sera envoyée automatiquement.",
+      "notesEnAttente": "@n note(s) en attente d'envoi",
+      "notesEnvoyees": "@n note(s) en attente envoyée(s)",
       "listCandidat": "Liste des Candidats",
       "clotureConcour": "Cloture le Concours",
       "votreNote": "VOTRE NOTE POUR CE CANDIDAT",
@@ -74,6 +77,9 @@ class MyAppTranslations extends Translations {
       // Ajoutez d"autres traductions ici
     },
     "en": {
+      "noteHorsLigne": "No connection: the score is saved and will be sent automatically.",
+      "notesEnAttente": "@n score(s) waiting to be sent",
+      "notesEnvoyees": "@n pending score(s) sent",
       "listCandidat": "Candidate List",
       "clotureConcour": "Closing the competition",
       "votreNote": "YOUR RATING FOR THIS CANDIDATE",
@@ -145,6 +151,9 @@ class MyAppTranslations extends Translations {
       // Ajoutez d"autres traductions ici
     },
     "ar": {
+      "noteHorsLigne": "لا يوجد اتصال: تم حفظ الدرجة وسيتم إرسالها تلقائيًا.",
+      "notesEnAttente": "@n درجة في انتظار الإرسال",
+      "notesEnvoyees": "تم إرسال @n درجة معلقة",
       "listCandidat": " قائمة المرشحين",
       "clotureConcour": "إغلاق المنافسة",
       "votreNote": "درجتك لهذا المرشح",

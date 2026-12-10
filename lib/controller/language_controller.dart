@@ -10,6 +10,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../services/pending_notes_service.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import '../model/question_actuel_model.dart';
@@ -471,7 +472,10 @@ class LanguageController extends GetxController {
     };
 
     try {
-      final response = await http.post(Uri.parse(url), headers: headers);
+      // Sans réseau, la note est gardée sur l'appareil et renvoyée
+      // automatiquement au retour de la connexion.
+      final response = await PendingNotesService.to.post(url, kind: 'deduction');
+      if (response == null) return;
 
       if (response.statusCode == 200) {
         // La requête a réussi, vous pouvez traiter la réponse ici si nécessaire
@@ -507,7 +511,10 @@ class LanguageController extends GetxController {
     };
 
     try {
-      final response = await http.post(Uri.parse(url), headers: headers);
+      // Sans réseau, la note est gardée sur l'appareil et renvoyée
+      // automatiquement au retour de la connexion.
+      final response = await PendingNotesService.to.post(url, kind: 'note');
+      if (response == null) return;
 
       if (response.statusCode == 200) {
         // La requête a réussi, vous pouvez traiter la réponse ici si nécessaire

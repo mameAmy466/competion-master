@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'controller/auth_controller.dart';
 import 'utilis/responsive.dart';
+import 'services/pending_notes_service.dart';
 import 'controller/language_controller.dart';
 
 Future<void> main() async {
@@ -42,6 +43,8 @@ Future<void> main() async {
   int timestampWithNineDigits = timestampInSeconds % 1000000000;
 
   print('Timestamp actuel avec 9 chiffres : $timestampWithNineDigits');
+  // Notes du jury non envoyées (coupure réseau) : renvoyées automatiquement.
+  Get.put(PendingNotesService(), permanent: true);
   runApp(MyTabletApp());
 }
 
@@ -93,6 +96,13 @@ class _MyTabletAppState extends State<MyTabletApp> {
           locale: Locale(code ?? 'ar'), // Utilisez la langue sélectionnée ou par défaut 'fr'.
           //fallbackLocale: Locale('fr'),
           home: SplashScreen(),
+          // Bandeau « notes en attente d'envoi » visible sur tous les écrans.
+          builder: (context, child) => Stack(
+            children: [
+              if (child != null) child,
+              const PendingNotesBanner(),
+            ],
+          ),
         );
       },
     );
